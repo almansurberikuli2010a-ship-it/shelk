@@ -24,7 +24,7 @@
 | Пауза | Esc: «Продолжить», «Управление», «В главное меню» |
 | Пропуск уровня | после 3-й смерти на уровне в окне подсказки: «E: пропустить уровень» (страховка для показа жюри) |
 | Таймер прохождения | в «Управлении», по умолчанию выключен; для команды, проверить что чистое прохождение ~9:00 |
-| Здоровье | 3 сердечка у всех играбельных героев |
+| Здоровье | 3 сердечка у Щелкунчика и юного племянника |
 | Поражение | 0 сердечек: экран «Сказка прервалась…», через 2 сек перезапуск уровня с начала (в ур.6 с начала участка) |
 | Карточка уровня | 1.5 сек: номер и название, гравюрная рамка, Enter пропускает |
 
@@ -74,7 +74,7 @@
 - Искра свечи (маленький тёплый огонёк) ведёт камеру от страницы к странице и влетает в окно на 30-й секунде.
 - Музыка: тихое фортепиано (`music_intro_piano`) до 30-й сек, затем `music_christmas`.
 - Текст Дроссельмейера без рифмы, реплики из промпта не меняются.
-- Ассеты: слои `assets/bg/engraving_*_fg.png` / `_bg.png`, акварельная версия `*_color.png`, спрайт `spark.png`.
+- Ассеты: см. «Файлы для разработчиков» (слои `_bg` / `_fg` / `_color` и `spark.png`).
 
 | Сек | Событие | Текст (голос Дроссельмейера) | Звук |
 |---|---|---|---|
@@ -278,9 +278,9 @@
 | 5 | Конфетенбург и Марципановый замок | 1:00-1:10 | катсцена: встреча с сёстрами Щелкунчика | конец |
 
 **Загадка Пряничного городка:** у ворот 3 пряничных жителя, у каждого колокольчик.
-Стражник: «Ворота откроет тот, кто позвонит от самого старшего к самому младшему.»
-Жители говорят (E): «Я старше булочника.» / «Я моложе всех.» / «Я младше стражника, но старше булочника.»
-Правильный порядок: стражник, средний житель, булочник. Ошибка: колокольчики звенят вразнобой, начать заново.
+Надпись на воротах: «Ворота откроет тот, кто позвонит от самого старшего к самому младшему.»
+Жители говорят (E): Стражник: «Я старше всех.» / Кондитер: «Я младше стражника, но старше булочника.» / Булочник: «Я моложе всех.»
+Правильный порядок: стражник, кондитер, булочник. Ошибка: колокольчики звенят вразнобой, начать заново.
 
 **Встреча в замке:** сёстры Щелкунчика кланяются Мари. Сестра: «Добро пожаловать, спасительница нашего брата!»
 Мари засыпает на мягком троне, затемнение.
@@ -331,7 +331,7 @@
 |---|---|---|---|
 | Щелкунчик | 1, 3-6 | игрок | 3 сердечка |
 | Юный племянник | 2 | игрок | 3 сердечка |
-| Мари Штальбаум | пролог, 3 (конец), 6, финал | игрок в ур.3 | 3 сердечка |
+| Мари Штальбаум | пролог, 3 (конец), 6, финал | игрок в конце ур.3 | не умирает (туфелька возвращается) |
 | Фриц | пролог, 4 | NPC | |
 | Дроссельмейер | пролог (голос) | рассказчик | |
 | Клерхен, гусары, Арлекин, Панталоне | 1, 3 | союзники | |
@@ -347,10 +347,11 @@
 ## Файлы для разработчиков
 
 **Сцены (`src/scenes/`):** `MenuScene`, `PrologueScene`, `Level1Scene` … `Level6Scene`, `FinaleScene`, `PauseScene`, `TitleCardScene`.
-**Тексты:** все реплики вынести в `src/data/dialogues.js` (ключ сцены → массив `{who, text}`), чтобы менять без кода.
+**Тексты:** все реплики вынести в `src/data/dialogues.js` (ключ сцены → массив `{who, text}`), чтобы менять без кода. Туда же реплики памяти при рестарте, подсказки Дроссельмейера и фразу облегчения короля.
+**Состояние:** счётчик смертей на уровне и флаг облегчения хранить в `registry` Phaser, сбрасывать при переходе на следующий уровень.
 
-**Спрайты (`assets/sprites/`):** `nutcracker.png`, `nephew.png`, `marie.png`, `fritz.png`, `drosselmeier.png`, `klarchen.png`, `hussar.png`, `harlequin.png`, `pantalone.png`, `mouse.png`, `mouse_soldier.png`, `mouse_king.png`, `mouserinks.png`, `pirlipat.png`, `nut_krakatuk.png`, `crown.png`, `shoe.png`, `candle_stub.png`, `shell_boat.png`, `gingerbread_man.png`, `sisters.png`.
-**Фоны (`assets/bg/`):** `book_cover.png`, `engraving_town.png`, `engraving_mice.png`, `engraving_torn.png`, `engraving_window.png`, `living_room.png`, `cabinet.png`, `palace_sepia.png`, `floor_night.png`, `tree_base.png`, `candy_meadow.png`, `xmas_forest.png`, `lemonade_river.png`, `gingerbread_town.png`, `marzipan_castle.png`.
+**Спрайты (`assets/sprites/`):** `nutcracker.png`, `nephew.png`, `marie.png`, `fritz.png`, `drosselmeier.png`, `klarchen.png`, `hussar.png`, `harlequin.png`, `pantalone.png`, `mouse.png`, `mouse_soldier.png`, `mouse_king.png`, `mouserinks.png`, `pirlipat.png`, `nut_krakatuk.png`, `crown.png`, `shoe.png`, `candle_stub.png`, `shell_boat.png`, `gingerbread_man.png`, `sisters.png`, `spark.png` (искра свечи в интро).
+**Фоны (`assets/bg/`):** `book_cover.png`; страницы интро `engraving_town`, `engraving_mice`, `engraving_torn`, `engraving_window`, у каждой 3 файла: `_bg.png` (дальний слой), `_fg.png` (ближний слой), `_color.png` (акварельная заливка); `living_room.png`, `cabinet.png`, `palace_sepia.png`, `floor_night.png`, `tree_base.png`, `candy_meadow.png`, `xmas_forest.png`, `lemonade_river.png`, `gingerbread_town.png`, `marzipan_castle.png`.
 **Звуки (`assets/audio/`):** `fire_crackle`, `book_open`, `page_turn`, `clock_strike`, `clock_tick`, `jaw_click`, `saber_swing`, `mouse_squeak`, `toy_wake`, `nut_crack`, `magic_curse`, `magic_pop`, `cannon_shot`, `hussar_march`, `glass_break`, `item_get`, `boss_bite`, `boss_roar`, `crown_drop`, `candle_throw`, `sugar_step`, `fruit_pick`, `water_splash`, `bell`.
 **Озвучка (позже, пока только текст):** `voice_prologue_1` … `voice_prologue_4`, голос Дроссельмейера на 4 страницах книги.
 **Музыка:** `music_intro_piano`, `music_christmas`, `music_rhythm`, `music_battle`, `music_boss`, `music_dollkingdom`.
