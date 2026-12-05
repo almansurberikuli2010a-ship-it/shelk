@@ -49,19 +49,6 @@ def piano(f, d):
     return out * rel * np.minimum(1, T(L) / 0.003)
 
 
-def harpsichord(f, d):
-    L = d + 0.4
-    out = silence(L)
-    for k in range(1, 15):
-        if f * k > SR / 2.2:
-            break
-        out += sine(f * k, L, rng.uniform(0, 6)) * expenv(L, 0.7 / k ** 0.35) / k ** 0.75
-    rel = np.ones(n_(L))
-    i = n_(d)
-    rel[i:] = np.exp(-np.arange(len(rel) - i) / (0.05 * SR))
-    return out * rel * 0.5 * np.minimum(1, T(L) / 0.002)
-
-
 def pizz(f, d):
     return partials(f, 0.6, [1, 2, 3, 4, 5], [1, 0.45, 0.25, 0.12, 0.06], [0.2, 0.14, 0.1, 0.07, 0.05])
 
@@ -96,13 +83,82 @@ def brass(f, d):
     return (lp(x, 2200) * 0.7 + lp(x, 4000) * 0.3 * np.exp(-T(L) / 0.2)) * env * 0.45
 
 
-def bass(f, d):
-    L = d + 0.2
-    x = sine(f, L) + 0.3 * sine(2 * f, L) + 0.1 * sine(3 * f, L)
-    env = np.exp(-T(L) / max(0.3, d))
-    i = n_(d)
-    env[i:] *= np.exp(-np.arange(len(env) - i) / (0.05 * SR))
-    return x * env * 0.6
+def ks(f, L, bright=6000, g=0.996, pick=0.13):
+    """Karplus-Strong string, fractional delay; vectorized one period at a time."""
+    D = SR / f - 0.5  # the averaging filter adds half a sample
+    M = int(D)
+    fr = D - M
+    c = np.convolve([0.5, 0.5], [1 - fr, fr]) * g
+    n = n_(L)
+    y = np.zeros(n + M + 2)
+    exc = np.asarray(lp(noise((M + 2) / SR), bright))[: M + 2]
+    exc = exc - np.roll(exc, int(pick * M))  # pluck position: comb on the excitation
+    y[: M + 2] = exc / (np.abs(exc).max() + 1e-9)
+    for s in range(M + 2, len(y), M):
+        e = min(s + M, len(y))
+        k = e - s
+        y[s:e] = c[0] * y[s - M:s - M + k] + c[1] * y[s - M - 1:s - M - 1 + k] + c[2] * y[s - M - 2:s - M - 2 + k]
+    return S(y[:n])
+
+
+def damp(x, d, rel):
+    """Release after the key is let go (damper)."""
+    env = np.ones(len(x))
+    i = min(n_(d), len(x))
+    env[i:] = np.exp(-np.arange(len(x) - i) / (rel * SR))
+    return x * env
+
+
+def harpsi(f, d):
+    """Plucked harpsichord: two 8' choirs a few cents apart plus a quiet 4'."""
+    L = d + 0.5
+    x = ks(f, L, 9000, 0.997, 0.1) + ks(f * 1.002, L, 9000, 0.997, 0.12) * 0.8 + ks(f * 2, L, 9000, 0.994, 0.1) * 0.25
+    return damp(x, d, 0.04) * 0.35
+
+
+def lute(f, d):
+    L = d + 1.2
+    x = ks(f, L, 2500, 0.995, 0.22) + ks(f * 1.0015, L, 2500, 0.995, 0.2) * 0.7
+    return damp(x, d, 0.15) * 0.4
+
+
+def pluck_bass(f, d):
+    L = d + 0.6
+    return damp(ks(f, L, 1200, 0.993, 0.25), d, 0.08) * 0.8
+
+
+def xylo(f, d):
+    """Rosewood bars: tuned 1 : 3.93 : 9.2, short ring, hard mallet."""
+    x = partials(f, 0.7, [1, 3.93, 9.2], [1, 0.35, 0.1], [0.18, 0.05, 0.02])
+    return x + click(min(6000, f * 4), 0.006) * 0.25
+
+
+def glock(f, d):
+    x = partials(f, 1.4, [1, 2.76, 5.4], [1, 0.25, 0.08], [0.9, 0.25, 0.08])
+    return x * 0.6 + click(7000, 0.004) * 0.1
+
+
+def woodblock(d=0.12):
+    return partials(820, d, [1, 2.57, 4.1], [1, 0.4, 0.15], [0.035, 0.02, 0.01]) + click(2500, 0.004) * 0.3
+
+
+def field_snare(d=0.25):
+    """Rope drum: head modes plus a long snare rattle."""
+    head = sine(185, d) * expenv(d, 0.04) * 0.5 + sine(330, d) * expenv(d, 0.03) * 0.3
+    rattle = bp(noise(d), 2500, 9000) * expenv(d, 0.09)
+    return head + rattle + click(4000, 0.003) * 0.3
+
+
+def bass_drum(d=0.5):
+    return sine(geo(85, 55, d), d) * expenv(d, 0.16) + lp(noise(d), 200) * expenv(d, 0.03) * 0.4
+
+
+def crackle(d):
+    """Old record: sparse soft clicks."""
+    buf = silence(d)
+    for t in rng.uniform(0, d, int(d * 6)):
+        place(buf, click(rng.uniform(1500, 4000), 0.003), t, rng.uniform(0.02, 0.07))
+    return buf
 
 
 def bells_inst(f, d):
@@ -110,10 +166,6 @@ def bells_inst(f, d):
 
 
 # ---------- drums ----------
-def kick(d=0.3):
-    return sine(geo(130, 45, d), d) * expenv(d, 0.09)
-
-
 def snare(d=0.18):
     return bp(noise(d), 1500, 7000) * expenv(d, 0.05) + 0.4 * sine(190, d) * expenv(d, 0.03)
 
@@ -296,58 +348,78 @@ MINUET = parse("""D5:1 G4:.5 A4:.5 B4:.5 C5:.5  D5:1 G4:1 G4:1  E5:1 C5:.5 D5:.5
 C5:1 D5:.5 C5:.5 B4:.5 A4:.5  B4:1 C5:.5 B4:.5 A4:.5 G4:.5  F#4:1 G4:.5 A4:.5 B4:.5 G4:.5  A4:3
 D5:1 G4:.5 A4:.5 B4:.5 C5:.5  D5:1 G4:1 G4:1  E5:1 C5:.5 D5:.5 E5:.5 F#5:.5  G5:1 G4:1 G4:1
 C5:1 D5:.5 C5:.5 B4:.5 A4:.5  B4:1 C5:.5 B4:.5 A4:.5 G4:.5  A4:1 B4:.5 A4:.5 G4:.5 F#4:.5  G4:3""")
-MINUET_BASS = ["G3", "B3", "C4", "B3", "A3", "G3", "D3", "D3", "G3", "B3", "C4", "B3", "A3", "G3", "D3", "G2"]
-
-
-def minuet(tr, inst_gain=0.5):
-    tr.line(harpsichord, MINUET, gain=inst_gain, pan=0.15, rev=0.2)
-    for i, r in enumerate(MINUET_BASS):
-        tr.add(harpsichord(hz(r) / 2, 2.6 * tr.spb), i * 3, inst_gain * 0.6, -0.25, 0.2)
+# Petzold's own left hand, bars 1-16.
+MINUET_LH = parse("""G3:2 A3:1  B3:3  C4:3  B3:3  A3:3  G3:3  D4:2 B3:1  D3:3
+G3:2 A3:1  B3:3  C4:3  B3:3  A3:3  G3:2 B3:1  C4:1 D4:1 D3:1  G3:2 G2:1""")
 
 
 @music("music_tale")
 def _():
-    tr = Track(100, 48)
-    minuet(tr)
-    tr.L, tr.R = lp(tr.L, 2400), lp(tr.R, 2400)  # sepia: dull, old record
-    hiss = hp(noise(len(tr.L) / SR), 4000) * 0.004
-    tr.L += hiss
-    tr.R += hiss
-    return tr.render(reverb=1.6, tone=3000)
+    tr = Track(92, 48)
+    tr.line(harpsi, MINUET, gain=0.5, pan=0.12, rev=0.25)
+    tr.line(harpsi, MINUET_LH, gain=0.35, pan=-0.2, rev=0.25, octave=-1)
+    tr.L, tr.R = lp(tr.L, 3000), lp(tr.R, 3000)  # sepia: dull, old record
+    c = crackle(len(tr.L) / SR)
+    tr.L += c
+    tr.R += c
+    return tr.render(reverb=1.8, tone=3000)
 
 
 @music("music_rhythm")
 def _():
     tr = Track(100, 48)
-    minuet(tr, 0.45)
+    tr.line(harpsi, MINUET, gain=0.45, pan=0.12, rev=0.25)
+    tr.line(pluck_bass, MINUET_LH, gain=0.32, pan=-0.2, rev=0.25)
     for b in range(48):
-        tr.add(kick(0.25) if b % 3 == 0 else tick(), b, 0.5 if b % 3 == 0 else 0.25, 0, 0.05)
-    return tr.render(reverb=1.2)
+        if b % 3 == 0:
+            tr.add(bass_drum(0.4), b, 0.5, 0, 0.05)
+        tr.add(woodblock(), b, 0.35 if b % 3 == 0 else 0.22, 0.25, 0.05)
+    return tr.render(reverb=1.0)
 
 
-MARCH = parse("""D5:.5 D5:.25 E5:.25 F#5:.5 D5:.5  A5:1 F#5:1  G5:.5 F#5:.5 E5:.5 D5:.5  E5:1 A4:1
-D5:.5 D5:.25 E5:.25 F#5:.5 D5:.5  A5:.5 B5:.5 A5:.5 F#5:.5  G5:.5 E5:.5 C#5:.5 E5:.5  D5:1 R:1
-F#5:.5 G5:.5 A5:1  B5:.5 A5:.5 G5:1  E5:.5 F#5:.5 G5:1  A5:.5 G5:.5 F#5:1
-D5:.5 F#5:.5 A5:.5 D6:.5  C#6:.5 B5:.5 A5:1  G5:.5 E5:.5 C#5:.5 A4:.5  D5:1 R:1""")
-MARCH_BASS = ["D", "D", "G", "A", "D", "D", "A", "D", "D", "G", "E", "D", "D", "A", "A", "D"]
+# D minor war march for level 3: dark, heavy, no synth voices.
+WAR = parse("""D4:1.5 D4:.5 F4:1 D4:1  A4:1.5 G4:.5 F4:1 E4:1  D4:1.5 D4:.5 F4:1 A4:1  Bb4:2 A4:2
+Bb4:1.5 A4:.5 G4:1 F4:1  E4:1.5 F4:.5 G4:1 A4:1  D5:1.5 C5:.5 Bb4:1 A4:1  D4:2 R:2""")
+WAR_ROOTS = ["D", "A", "D", "Bb", "G", "A", "Bb", "D"]
+
+
+def taiko(f=70, d=0.6):
+    """Big war drum: body, pitch-dropping skin slap, low thump."""
+    return sine(f, d) * expenv(d, 0.22) + sine(geo(f * 1.8, f, d), d) * expenv(d, 0.05) * 0.6         + lp(noise(d), 400) * expenv(d, 0.04) * 0.5
+
+
+def chug(f, d):
+    """Muted low string, slightly driven."""
+    x = damp(ks(f, d + 0.15, 1800, 0.99, 0.2), d * 0.8, 0.02)
+    return S(np.tanh(np.asarray(x) * 2.5) * 0.5)
 
 
 @music("music_battle")
 def _():
-    tr = Track(120, 64)
+    tr = Track(126, 64)
     for rep in range(2):
         b0 = rep * 32
-        tr.line(flute, MARCH, start=b0, gain=0.5, pan=0.15, rev=0.2, octave=0)
-        if rep:
-            tr.line(brass, MARCH, start=b0, gain=0.25, pan=-0.2, rev=0.2, octave=-1)
-        for i, r in enumerate(MARCH_BASS):
-            tr.add(bass(hz(r + "2"), 0.45 * tr.spb), b0 + i * 2, 0.6, 0)
-            tr.add(bass(hz(r + "2") * 1.5, 0.45 * tr.spb), b0 + i * 2 + 1, 0.45, 0)
-            tr.add(kick(), b0 + i * 2, 0.6, 0, 0.05)
+        tr.line(piano, WAR, start=b0, gain=0.5, pan=0.1, rev=0.25)
+        tr.line(piano, WAR, start=b0, gain=0.35, pan=-0.1, rev=0.25, octave=-1)
+        for i, r in enumerate(WAR_ROOTS):
+            b = b0 + i * 4
+            root = hz(r + "2")
+            for k in range(8):
+                acc = k in (0, 3, 6)
+                tr.add(chug(root, 0.45 * tr.spb), b + k * 0.5, 0.55 if acc else 0.35, -0.25, 0.1)
+                tr.add(chug(root * 2, 0.45 * tr.spb), b + k * 0.5, 0.25 if acc else 0.15, 0.25, 0.1)
+            tr.add(taiko(55), b, 0.8, 0, 0.3)
+            tr.add(taiko(55), b + 2, 0.7, 0, 0.3)
+            tr.add(taiko(90, 0.4), b + 1.5, 0.4, -0.3, 0.3)
+            tr.add(taiko(90, 0.4), b + 3.5, 0.4, 0.3, 0.3)
+            if rep:
+                tr.add(timpani(root, 1.0), b, 0.5, 0, 0.3)
             for k in range(4):
-                tr.add(snare(), b0 + i * 2 + k * 0.5, 0.3 if k % 2 else 0.18, 0.1, 0.1)
-            tr.add(snare(0.1), b0 + i * 2 + 1.75, 0.15, 0.1, 0.1)
-    return tr.render(reverb=1.4)
+                tr.add(field_snare(0.15), b + k + 0.5, 0.25, 0.15, 0.1)
+            if i % 4 == 3:  # roll into the next phrase
+                for k in range(8):
+                    tr.add(field_snare(0.08), b + 3 + k * 0.125, 0.12 + 0.03 * k, 0.15, 0.15)
+    return tr.render(reverb=1.8, tone=4000)
 
 
 NIGHT_CH = ["D2", "D2", "Bb1", "Bb1", "G1", "G1", "A1", "A1"]
