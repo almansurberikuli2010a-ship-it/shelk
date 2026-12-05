@@ -276,7 +276,7 @@
 **Мыши и король**
 | Звук | Когда | Как звучит | Длина | Гр. |
 |---|---|---|---|---|
-| `mouse_squeak` | мышь появилась, идёт (3 варианта) | писк | 0.3 | 40 |
+| `mouse_squeak` | мышь появилась, идёт (3 варианта: файлы `mouse_squeak_1` … `_3`, брать случайный) | писк | 0.3 | 40 |
 | `mouse_die` | мышь побеждена | писк вниз + облачко «пуф» | 0.4 | 60 |
 | `mouse_gnaw` | мыши грызут стену, заслон, полку | хруст зубов, цикл | цикл | 40 |
 | `soldier_march` | мыши-солдаты идут | частые шажки + барабанчик | цикл | 40 |
@@ -323,7 +323,9 @@
 - Бюджет аудио: до 30 МБ из 100 МБ веб-сборки (примерно 1-2 МБ звуков + 10 треков по ~1.3 МБ в двух форматах).
 
 ### Источники и лицензии
-- Подходят: свои записи; Kenney.nl (CC0); freesound.org с фильтром лицензии CC0 или CC-BY; OpenGameArt.org (лицензию проверять у каждого файла).
+- **Готово:** все звуки и музыка уже лежат в `assets/audio/` (ogg + mp3, ~10 МБ). Их синтезирует код `tools/audio/` (своя работа, CC0), пересборка: `python tools/audio/gen_audio.py`. Прослушать всё разом: `assets/audio/preview.html` через локальный сервер. Источники и лицензии: `assets/audio/CREDITS.md`, перенести в README.
+- **Озвучка только на русском.** `voice_prologue_1` … `_4` сейчас временные (синтез речи Windows, голос Pavel), их лицензия не подтверждена. До сдачи заменить живой записью с теми же именами файлов. На kk и en озвучки нет, только субтитры.
+- Если команда меняет звук на чужой файл, подходят: свои записи; Kenney.nl (CC0); freesound.org с фильтром лицензии CC0 или CC-BY; OpenGameArt.org (лицензию проверять у каждого файла).
 - Не подходят: файлы без указанной лицензии, CC-BY-NC (некоммерческие могут не принять), записи балета Чайковского.
 - Каждый файл записывается в README в таблицу:
 
@@ -339,7 +341,7 @@
 
 1. **Твист хакатона.** Решено: «Всё решает снег», см. раздел «Твист хакатона».
 2. **3D или 2D.** Сценарий написан под Phaser 3 (2D). Если модельеры делают 3D-модели, нужно решить: рендерить их в 2D-спрайты или менять движок. От этого зависят все ассеты и бюджет 100 МБ веб-сборки.
-3. **Звук.** Описан в разделе «Звук». Осталось найти или записать файлы и вписать источники в README.
+3. **Звук.** Файлы готовы (`assets/audio/`), осталось послушать всей командой и перенести `CREDITS.md` в README. Голос пролога временный, нужна живая запись на русском.
 
 ---
 
@@ -828,4 +830,4 @@ TD-уровни 3 и 4 выросли до 1:30 под тему «тактика
 **Спрайты (`assets/sprites/`):** `nutcracker.png`, `nephew.png`, `marie.png`, `fritz.png`, `mother.png`, `drosselmeier.png`, `klarchen.png`, `hussar.png`, `harlequin.png`, `pantalone.png`, `mouse.png`, `mouse_soldier.png`, `mouse_king.png`, `mouserinks.png`, `pirlipat.png`, `astrologer.png`, `nut_krakatuk.png`, `nut_kernel.png`, `crown.png`, `shoe.png`, `candle_stub.png`, `sugar_doll.png`, `saber_wood.png`, `saber_colonel.png`, `shell_boat.png`, `gingerbread_guard.png`, `gingerbread_confectioner.png`, `gingerbread_baker.png`, `sisters.png`, `spark.png` (искра свечи в интро и ур.6), `snowdrift.png`, `snow_step.png`, `snow_wall.png` (4 стадии разрушения), `snowball.png` (3 размера), `ice_patch.png`, `ice_block_nut.png`, `candle_lane.png`.
 **Фоны (`assets/bg/`):** `book_cover.png`; страницы интро `engraving_town`, `engraving_mice`, `engraving_torn`, `engraving_window`, у каждой 3 файла: `_bg.png` (дальний слой), `_fg.png` (ближний слой), `_color.png` (акварельная заливка); `living_room.png`, `cabinet.png`, `clock.png`, `palace_sepia.png`, `floor_night.png`, `bedroom.png`, `hallway_wardrobe.png`, `tree_base.png`, `candy_meadow.png`, `xmas_forest.png`, `lemonade_river.png`, `gingerbread_town.png`, `marzipan_castle.png`.
 **Звуки и музыка (`assets/audio/`):** полный список и паспорт в разделе «Звук»; каждый файл в двух форматах: `<имя>.ogg` и `<имя>.mp3`.
-**Озвучка (позже, пока только текст):** `voice_prologue_1` … `voice_prologue_4`, голос Дроссельмейера на 4 страницах книги.
+**Озвучка (только русский):** `voice_prologue_1` … `voice_prologue_4`, голос Дроссельмейера на 4 страницах книги. Сейчас временный синтез речи, до сдачи заменить живой записью. На kk и en только субтитры.
