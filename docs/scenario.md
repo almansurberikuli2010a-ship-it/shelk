@@ -61,10 +61,18 @@
 
 ---
 
-## ПРОЛОГ. Книга сказок и Сочельник
+## ПРОЛОГ (ИНТРО). Книга сказок и Сочельник
 
 **Сцена:** `PrologueScene` · **Время:** 1:00 · **Тип:** катсцена, управления нет (только Enter)
 **Палитра:** чёрно-белая гравюра, к концу наливается тёплым цветом.
+
+**Стиль интро (референс: Child of Light, только визуал и звук):**
+- Каждая страница начинается гравюрой и оживает акварельной заливкой. Окно Штальбаумов (стр. 4) и гостиная целиком акварельные.
+- Параллакс: 2-3 слоя на странице, передний план (снег, ветки, пылинки) движется быстрее фона.
+- Искра свечи (маленький тёплый огонёк) ведёт камеру от страницы к странице и влетает в окно на 30-й секунде.
+- Музыка: тихое фортепиано (`music_intro_piano`) до 30-й сек, затем `music_christmas`.
+- Текст Дроссельмейера без рифмы, реплики из промпта не меняются.
+- Ассеты: слои `assets/bg/engraving_*_fg.png` / `_bg.png`, акварельная версия `*_color.png`, спрайт `spark.png`.
 
 | Сек | Событие | Текст (голос Дроссельмейера) | Звук |
 |---|---|---|---|
@@ -343,4 +351,4 @@
 **Фоны (`assets/bg/`):** `book_cover.png`, `engraving_town.png`, `engraving_mice.png`, `engraving_torn.png`, `engraving_window.png`, `living_room.png`, `cabinet.png`, `palace_sepia.png`, `floor_night.png`, `tree_base.png`, `candy_meadow.png`, `xmas_forest.png`, `lemonade_river.png`, `gingerbread_town.png`, `marzipan_castle.png`.
 **Звуки (`assets/audio/`):** `fire_crackle`, `book_open`, `page_turn`, `clock_strike`, `clock_tick`, `jaw_click`, `saber_swing`, `mouse_squeak`, `toy_wake`, `nut_crack`, `magic_curse`, `magic_pop`, `cannon_shot`, `hussar_march`, `glass_break`, `item_get`, `boss_bite`, `boss_roar`, `crown_drop`, `candle_throw`, `sugar_step`, `fruit_pick`, `water_splash`, `bell`.
 **Озвучка (позже, пока только текст):** `voice_prologue_1` … `voice_prologue_4`, голос Дроссельмейера на 4 страницах книги.
-**Музыка:** `music_christmas`, `music_rhythm`, `music_battle`, `music_boss`, `music_dollkingdom`.
+**Музыка:** `music_intro_piano`, `music_christmas`, `music_rhythm`, `music_battle`, `music_boss`, `music_dollkingdom`.
