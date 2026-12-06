@@ -1,0 +1,72 @@
+{
+ "location": "xmas_forest",
+ "glbBytes": 9357320,
+ "size": [
+  2880,
+  540
+ ],
+ "ppu": 100,
+ "characterSpriteScale": 0.625,
+ "floorY": 430,
+ "tiltDeg": 12,
+ "layers": {
+  "background": "xmas_forest.png",
+  "far": "xmas_forest_far.png",
+  "mid": "xmas_forest_mid.png",
+  "fg": "xmas_forest_fg.png",
+  "preview": "xmas_forest_preview.png"
+ },
+ "objects": {
+  "fruit_1": {
+   "image": "xmas_forest_fruit_1.png",
+   "x": 541,
+   "y": 276,
+   "w": 38,
+   "h": 56
+  },
+  "fruit_2": {
+   "image": "xmas_forest_fruit_2.png",
+   "x": 1423,
+   "y": 276,
+   "w": 34,
+   "h": 53
+  },
+  "fruit_3": {
+   "image": "xmas_forest_fruit_3.png",
+   "x": 2302,
+   "y": 276,
+   "w": 36,
+   "h": 58
+  }
+ },
+ "colliders": {
+  "col_floor": {
+   "x": 0,
+   "y": 404,
+   "w": 2880,
+   "h": 136
+  }
+ },
+ "markers": {
+  "spawn_hero": {
+   "x": 120,
+   "y": 430
+  },
+  "exit": {
+   "x": 2800,
+   "y": 430
+  },
+  "fruit_1_pick": {
+   "x": 560,
+   "y": 430
+  },
+  "fruit_2_pick": {
+   "x": 1440,
+   "y": 430
+  },
+  "fruit_3_pick": {
+   "x": 2320,
+   "y": 430
+  }
+ }
+}
