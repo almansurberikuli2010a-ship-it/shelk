@@ -13,6 +13,7 @@ canvas{display:block}
 #hud .bl{position:absolute;left:16px;bottom:12px;font:italic 20px Georgia;color:#f4f8ff;text-shadow:0 2px 4px #000}
 #hud .br{position:absolute;right:16px;bottom:12px;font:italic 16px Georgia;color:#e8b04a;text-shadow:0 2px 4px #000;text-align:right}
 #hud .tc{position:absolute;left:0;right:0;top:12px;text-align:center;font:italic 700 22px Georgia;color:#ffe3a3;text-shadow:0 2px 4px #000}
+.touch #hud .bl,.touch #hud .br{bottom:84px}.touch #sub{bottom:150px}
 #sub{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);max-width:760px;padding:14px 22px 14px;background:linear-gradient(#f7eed8,#eadbb6);color:#3b250a;border-radius:4px;box-shadow:0 8px 24px #000a;font:italic 20px Georgia;display:none}
 #sub b{display:inline-block;background:#B3262B;color:#fff3dc;padding:2px 12px;margin:-28px 0 6px -10px;font:italic 700 16px Georgia}
 #ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a}
@@ -41,7 +42,7 @@ canvas{display:block}
 <script>
 // on-screen buttons for phones: each sends the same key events as the keyboard
 if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
-  const T = document.getElementById("touch"); T.style.display = "flex";
+  const T = document.getElementById("touch"); T.style.display = "flex"; document.body.classList.add("touch");
   const B = [[["◀", "ArrowLeft"], ["▶", "ArrowRight"], ["▼", "ArrowDown"], ["▲", "ArrowUp"]], [["Прыжок", "Space", " "], ["J", "KeyJ", "j"], ["E", "KeyE", "e"], ["K", "KeyK", "k"], ["L", "KeyL", "l"], ["1", "Digit1", "1"], ["OK", "Enter", "Enter"]]];
   T.innerHTML = B.map(g => `<div style="display:flex;gap:6px;pointer-events:auto">${g.map(([t, c, k]) => `<button data-c="${c}" data-k="${k || c}" style="width:56px;height:56px;border-radius:50%;border:2px solid #E8B04A;background:#2a2130cc;color:#ffe3a3;font:700 15px Georgia;touch-action:none">${t}</button>`).join("")}</div>`).join("");
   T.querySelectorAll("button").forEach(b => {
