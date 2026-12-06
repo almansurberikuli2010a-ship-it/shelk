@@ -63,13 +63,13 @@ async function say(id, who, text) {
   if (VO[id]) { who = who || VO[id][0]; text = text || VO[id][1]; }
   const s = $("sub"); s.innerHTML = `<b>${NAMES[who] || who}</b><br>${text}`; s.style.display = "block";
   let voice = null; if (id && !BOT) { voice = new Audio(A + "audio/" + id + ".ogg"); voice.play().catch(() => {}); }
-  const min = BOT ? 250 / SPEED : 1200 + text.length * 33;
+  const min = BOT ? 250 / SPEED : 700 + text.length * 22;
   await new Promise(res => {
     const t0 = performance.now(); let done = false;
     const end = () => { if (done) return; done = true; removeEventListener("keydown", k); voice?.pause(); res(); };
-    const k = e => { if (e.key === "Enter" || e.key === " ") end(); };
-    addEventListener("keydown", k);
-    const tick = () => { if (done) return; const el = performance.now() - t0; if (el > min && (!voice || voice.ended || voice.error || el > 15000)) end(); else requestAnimationFrame(tick); };
+    const k = e => { if (e.key === "Enter" || e.key === " " || e.code === "KeyE") end(); };
+    addEventListener("keydown", k); addEventListener("pointerdown", end, { once: true });
+    const tick = () => { if (done) return; const el = performance.now() - t0; if (el > min && (!voice || voice.ended || voice.error || el > 9000)) end(); else requestAnimationFrame(tick); };
     tick();
   });
   s.style.display = "none";
@@ -82,8 +82,17 @@ const keys = {}; const pressed = {};
 addEventListener("keydown", e => { if (!keys[e.code]) pressed[e.code] = true; keys[e.code] = true; if (["Space", "ArrowUp", "ArrowDown"].includes(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => { keys[e.code] = false; });
 const botKeys = {}; const botPressed = {};
-const down = c => keys[c] || botKeys[c];
-const hit = c => { const r = pressed[c] || botPressed[c]; pressed[c] = botPressed[c] = false; return r; };
+const down = c => keys[c];
+const hit = c => { const r = pressed[c]; pressed[c] = false; return r; };
+// test agents play through real keyboard events, exactly like a person: hold = keydown until released, tap = keydown + keyup
+const KEYV = c => c.startsWith("Key") ? c.slice(3).toLowerCase() : c.startsWith("Digit") ? c.slice(5) : c === "Space" ? " " : c;
+const held = new Set();
+const send = (t, c) => dispatchEvent(new KeyboardEvent(t, { code: c, key: KEYV(c), bubbles: true }));
+function botApply() {
+  for (const c of [...held]) if (!botKeys[c]) { send("keyup", c); held.delete(c); }
+  for (const c in botKeys) if (botKeys[c] && !held.has(c)) { send("keydown", c); held.add(c); }
+  for (const c in botPressed) if (botPressed[c]) { botPressed[c] = false; send("keydown", c); send("keyup", c); }
+}
 function hud(extra = "") {
   $("hHearts").textContent = "●".repeat(Math.max(0, G.hearts)) + "○".repeat(Math.max(0, G.maxHearts - G.hearts));
   $("hScore").textContent = G.score + " орехов";
@@ -115,8 +124,8 @@ async function bookPages(title, pages) { // pages: [{h, t, voice}] text spreads;
   for (const p of pages) {
     ov(`<div class="spread flip"><div class="pg l"><h2>${title}</h2><p>${p.h || ""}</p></div><div class="pg r"><p style="font-size:21px;font-style:italic">${p.t || ""}</p><div class="keys">Enter: листать</div></div></div>`);
     sfx("page_turn", 0.5);
-    if (p.voice) { await say(p.voice); await wait(200); }
-    else await new Promise(res => { const k = e => { if (e.key === "Enter") { removeEventListener("keydown", k); res(); } }; addEventListener("keydown", k); if (BOT) setTimeout(() => { removeEventListener("keydown", k); res(); }, 300 / SPEED); });
+    if (p.voice) { await say(p.voice); }
+    else await new Promise(res => { const k = e => { if (e.key === "Enter") { removeEventListener("keydown", k); res(); } }; addEventListener("keydown", k); $("ov").onclick = () => { removeEventListener("keydown", k); res(); }; setTimeout(() => { removeEventListener("keydown", k); res(); }, 4000); if (BOT) setTimeout(() => { removeEventListener("keydown", k); res(); }, 300 / SPEED); });
   }
   ov("");
 }
@@ -184,14 +193,14 @@ async function platformer(L) {
   };
   let tFail = 0;
   const res = await run((dt, t) => {
-    if (BOT) bot();
+    if (BOT) { bot(); botApply(); }
     cd -= dt; H.inv -= dt;
     const onIce = icefloor.some(([a, b]) => H.x + 0.06 > a && H.x + 0.06 < b);
-    H.slide = onIce && down("ArrowDown") ? 0.12 : 0; H.h = H.slide ? 0.12 : 0.25;
+    H.slide = down("ArrowDown") || down("KeyS") ? 0.12 : 0; if (!H.slide && solids.some(s => s.kind === "bar" && s.x < H.x + H.w + 0.08 && s.x + s.w > H.x - 0.02)) H.slide = 0.12; H.h = H.slide ? 0.12 : 0.25;
     const mv = (down("ArrowRight") || down("KeyD") ? 1 : 0) - (down("ArrowLeft") || down("KeyA") ? 1 : 0);
     if (mv) H.face = mv;
-    H.vx = onIce ? H.vx * 0.985 + mv * 3 * dt : mv * 1.1; if (onIce) H.vx = Math.max(-1.6, Math.min(1.6, H.vx));
-    if ((hit("Space") || hit("ArrowUp") || hit("KeyW")) && H.ground) { H.vy = 2.75; H.ground = false; sfx("jump", 0.4); }
+    H.vx = onIce ? H.vx * 0.985 + mv * 4 * dt : mv * 1.7; if (onIce) H.vx = Math.max(-1.6, Math.min(1.6, H.vx));
+    if ((hit("Space") || hit("ArrowUp") || hit("KeyW")) && H.ground) { H.vy = 3.1; H.ground = false; sfx("jump", 0.4); }
     H.vy -= 8 * dt;
     // move x
     H.x += H.vx * dt; for (const s of solids) if (overlap(H, s)) { H.x = H.vx > 0 ? s.x - H.w - 0.001 : s.x + s.w + 0.001; H.vx = 0; }
@@ -199,17 +208,17 @@ async function platformer(L) {
     for (const s of solids) if (overlap(H, s)) { if (H.vy <= 0) { H.y = s.y + s.h; H.ground = true; } else H.y = s.y - H.h - 0.001; H.vy = 0; }
     H.x = Math.max(L.from, H.x);
     // actions
-    if (hit("KeyJ")) { sfx("saber_swing", 0.5); for (const m of mice) if (m.alive && Math.abs(m.x - (H.x + 0.06 + H.face * 0.14)) < 0.22) { m.hp--; sfx("saber_hit"); if (m.hp <= 0) { m.alive = false; m.m.visible = false; G.score += 10; sfx("mouse_die"); } } }
+    if (hit("KeyJ")) { sfx("saber_swing", 0.5); for (const m of mice) if (m.alive && Math.abs(m.x - (H.x + 0.06 + H.face * 0.12)) < 0.3) { m.hp--; sfx("saber_hit"); if (m.hp <= 0) { m.alive = false; m.m.visible = false; G.score += 10; sfx("mouse_die"); } } }
     if (hit("KeyE") && cd <= 0) {
       cd = 0.25;
-      const it = items.find(i => !i.done && near(i.x, 0.25));
+      const it = items.find(i => !i.done && near(i.x, 0.35));
       const ice = solids.find(s => s.kind === "ice" && Math.abs(s.x - H.x) < 0.5);
       if (it) {
         if (it.kind === "last" && !items.every(j => j.kind === "last" || j.done)) { msg("Сначала разбуди всех.", 2); }
         else { it.done = true; it.m.rotation.y = 0; it.m.position.y += 0.03; G.score += 50; sfx(it.kind === "fruit" ? "fruit_pick" : "toy_wake"); if (it.kind === "fruit") it.m.visible = false; if (it.voice) say(it.voice); }
-      } else if (ice && candles.some(c => Math.abs(c.x - H.x) < 0.7)) { sfx("melt_hiss"); ice.m.visible = false; solids.splice(solids.indexOf(ice), 1); G.score += 20; }
+      } else if (ice && candles.some(c => Math.abs(c.x - H.x) < 1.0)) { sfx("melt_hiss"); ice.m.visible = false; solids.splice(solids.indexOf(ice), 1); G.score += 20; }
       else if (ice) msg("Лёд тает только у свечи.", 2);
-      else if (drifts.some(d => near(d.x, 0.22))) { if (G.snow < 10) { G.snow++; sfx("snow_scoop", 0.5); } }
+      else if (drifts.some(d => near(d.x, 0.22))) { if (G.snow < 10) { G.snow = Math.min(10, G.snow + 2); sfx("snow_scoop", 0.5); } }
       else msg("Снег берут у сугроба.", 1.5);
     }
     if (hit("KeyK")) { if (G.snow >= 1) { G.snow--; const x = H.face > 0 ? H.x + H.w + 0.005 : H.x - 0.165; addBox(x, H.y, 0.16, 0.22, "#f4f8ff", "step"); sfx("snow_build"); } else msg("Нет снега: E у сугроба.", 1.5); }
@@ -225,7 +234,7 @@ async function platformer(L) {
     // mice
     for (const m of mice) {
       if (!m.alive) continue;
-      m.x += m.dir * 0.32 * DIFF[G.diff].sp * dt; if (m.x > m.b) m.dir = -1; if (m.x < m.a) m.dir = 1;
+      m.x += m.dir * 0.25 * DIFF[G.diff].sp * dt; if (m.x > m.b) m.dir = -1; if (m.x < m.a) m.dir = 1;
       m.m.position.set(O.x + m.x, Y0, Z); m.m.rotation.y = m.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
       if (H.inv <= 0 && Math.abs(m.x - (H.x + 0.06)) < 0.09 && H.y < 0.1) { G.hearts--; H.inv = 1.2; sfx("hurt"); H.x -= 0.25 * Math.sign(m.x - H.x || 1); }
     }
@@ -250,7 +259,7 @@ async function defense(L) {
   const hero = await char("nutcracker_v2", 0.25); scene.add(hero);
   let lane = 1, hx = lanes[1].x0 + 0.1, hp = L.hp, tokens = 4, tt = 0, cd = 0, time = 0;
   const mice = [], walls = [], hus = [], balls = [];
-  const spawnList = []; L.waves.forEach((n, w) => { for (let i = 0; i < n; i++) spawnList.push({ t: w * 16 + 2 + i * (12 / n), lane: (i * 7 + w) % 3, soldier: w > 0 && i % 3 === 2 }); });
+  const spawnList = []; L.waves.forEach((n, w) => { for (let i = 0; i < n; i++) spawnList.push({ t: w * 11 + 2 + i * (9 / n), lane: (i * 7 + w) % 3, soldier: w > 0 && i % 3 === 2 }); });
   let si = 0;
   setKeys("↑ ↓ дорожка · ← → ходить · J сабля · E снег<br>K стена (3) · L ком (2) · 1 гусары (2 жетона)");
   if (L.intro) for (const v of L.intro) await say(v);
@@ -267,15 +276,15 @@ async function defense(L) {
     if (G.snow < 3) botPressed.KeyE = true;
   };
   return run((dt, t) => {
-    if (BOT) bot();
-    time += dt; tt += dt; cd -= dt; if (tt > 3.5) { tt = 0; tokens++; sfx("token_get", 0.3); }
+    if (BOT) { bot(); botApply(); }
+    time += dt; tt += dt; cd -= dt; if (tt > 2.5) { tt = 0; tokens++; sfx("token_get", 0.3); }
     if (hit("ArrowUp") || hit("KeyW")) lane = Math.max(0, lane - 1);
     if (hit("ArrowDown") || hit("KeyS")) lane = Math.min(2, lane + 1);
     const Ln = lanes[lane];
     hx += ((down("ArrowRight") || down("KeyD") ? 1 : 0) - (down("ArrowLeft") || down("KeyA") ? 1 : 0)) * 1.2 * dt; hx = Math.max(Ln.x0, Math.min(Ln.x1 - 0.2, hx));
     hero.position.set(hx, Ln.y, Ln.z); hero.rotation.y = Math.PI / 2;
-    if (hit("KeyE") && cd <= 0) { cd = 0.3; if (G.snow < 10) { G.snow++; sfx("snow_scoop", 0.4); } }
-    if (hit("KeyJ")) { sfx("saber_swing", 0.4); for (const m of mice) if (m.alive && m.lane === lane && Math.abs(m.x - hx) < 0.22) { m.hp--; sfx("saber_hit"); if (m.hp <= 0) kill(m); } }
+    if (hit("KeyE") && cd <= 0) { cd = 0.2; G.snow = Math.min(10, G.snow + 2); sfx("snow_scoop", 0.4); }
+    if (hit("KeyJ")) { sfx("saber_swing", 0.4); for (const m of mice) if (m.alive && m.lane === lane && Math.abs(m.x - hx) < 0.32) { m.hp--; sfx("saber_hit"); if (m.hp <= 0) kill(m); } }
     if (hit("KeyK") && G.snow >= 3) { G.snow -= 3; const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.18, 0.22), new THREE.MeshStandardMaterial({ color: "#f4f8ff" })); m.position.set(hx + 0.25, Ln.y + 0.09, Ln.z); scene.add(m); walls.push({ lane, x: hx + 0.25, hp: 4, m }); sfx("snow_build"); }
     if (hit("KeyL") && G.snow >= 2) { G.snow -= 2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: "#fff" })); scene.add(m); balls.push({ lane, x: hx + 0.1, m, n: 3 }); sfx("snow_roll"); }
     if (hit("Digit1") && tokens >= 2) { tokens -= 2; mk("hussar", 0.2).then(m => { m.position.set(hx + 0.15, Ln.y, Ln.z); m.rotation.y = Math.PI / 2; hus.push({ lane, x: hx + 0.15, hp: 3, cd: 0, m }); }); sfx("hussar_place"); }
@@ -287,7 +296,7 @@ async function defense(L) {
       const h = hus.find(h => h.lane === m.lane && h.hp > 0 && m.x - h.x < 0.12 && m.x > h.x);
       if (w) { w.hp -= dt * 0.8; if (w.hp <= 0) { w.m.visible = false; sfx("snow_crumble"); } }
       else if (h) { h.hp -= dt * 0.5; if (h.hp <= 0) h.m.visible = false; }
-      else m.x -= 0.18 * DIFF[G.diff].sp * dt;
+      else m.x -= 0.16 * DIFF[G.diff].sp * dt;
       if (m.m) m.m.position.set(m.x, lanes[m.lane].y, lanes[m.lane].z);
       if (m.x <= lanes[m.lane].x0) { m.alive = false; if (m.m) m.m.visible = false; hp -= m.soldier ? 2 : 1; sfx(L.hitSfx || "cabinet_hit"); }
     }
@@ -312,7 +321,7 @@ async function boss(L) {
   const drift = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8, 0, 6.3, 0, 1.6), new THREE.MeshStandardMaterial({ color: "#f4f8ff" })); drift.position.set(O.x - 0.9, 0, Z - 0.05); scene.add(drift);
   for (const v of L.intro || []) await say(v);
   setKeys("← → · Пробел · J сабля (когда корона светится)<br>E снег у сугроба · L ком (2): оглушает короля");
-  const KX = 1.6, need = G.diff === 2 ? 3 : 2;
+  const KX = 1.6, need = G.diff === 2 ? 2 : 1;
   let hx = -0.6, hy = 0, vy = 0, head = 0, hits = 0, phase = "idle", pt = 0, inv = 0, cd = 0; const balls = [];
   const bot = () => {
     for (const k in botKeys) botKeys[k] = false;
@@ -324,19 +333,19 @@ async function boss(L) {
     botPressed.KeyE = true;
   };
   return run((dt, t) => {
-    if (BOT) bot();
+    if (BOT) { bot(); botApply(); }
     pt -= dt; inv -= dt; cd -= dt;
-    hx += ((down("ArrowRight") || down("KeyD") ? 1 : 0) - (down("ArrowLeft") || down("KeyA") ? 1 : 0)) * 1.2 * dt; hx = Math.max(-1.3, Math.min(KX - 0.3, hx));
+    hx += ((down("ArrowRight") || down("KeyD") ? 1 : 0) - (down("ArrowLeft") || down("KeyA") ? 1 : 0)) * 1.8 * dt; hx = Math.max(-1.3, Math.min(KX - 0.3, hx));
     if ((hit("Space") || hit("ArrowUp")) && hy <= 0) vy = 2.6; vy -= 8 * dt; hy = Math.max(0, hy + vy * dt);
     // king cycle: idle -> warn -> bite -> open (head glows) -> idle
-    if (pt <= 0) { phase = { idle: "warn", warn: "bite", bite: "open", open: "idle" }[phase]; pt = { warn: 0.8, bite: 0.5, open: 1.8, idle: 1.2 }[phase] / DIFF[G.diff].sp; if (phase === "warn") sfx("boss_charge", 0.5); if (phase === "bite") sfx("boss_bite"); }
+    if (pt <= 0) { phase = { idle: "warn", warn: "bite", bite: "open", open: "idle" }[phase]; pt = { warn: 0.9, bite: 0.4, open: 2.4, idle: 0.8 }[phase] / DIFF[G.diff].sp; if (phase === "warn") sfx("boss_charge", 0.5); if (phase === "bite") sfx("boss_bite"); }
     if (phase === "bite" && hx > KX - 1.1 && hy < 0.15 && inv <= 0) { G.hearts--; inv = 1.2; sfx("hurt"); }
     king.position.x = O.x + KX - (phase === "bite" ? 0.5 : 0); king.rotation.z = phase === "warn" ? Math.sin(t * 40) * 0.05 : 0;
     crowns.forEach((c, i) => { c.visible = i >= head; c.material.emissive.set(i === head && phase === "open" ? "#ffcc33" : "#000"); c.position.x = king.position.x + (i - 3) * 0.1; });
-    if (hit("KeyE") && cd <= 0 && Math.abs(hx + 0.9) < 0.3) { cd = 0.3; if (G.snow < 10) { G.snow++; sfx("snow_scoop", 0.4); } }
+    if (hit("KeyE") && cd <= 0 && Math.abs(hx + 0.9) < 0.45) { cd = 0.2; if (G.snow < 10) { G.snow = Math.min(10, G.snow + 2); sfx("snow_scoop", 0.4); } }
     if (hit("KeyL") && G.snow >= 2) { G.snow -= 2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), new THREE.MeshStandardMaterial({ color: "#fff" })); scene.add(m); balls.push({ x: hx + 0.1, m }); sfx("snow_roll"); }
     for (const b of balls) { if (!b.m.visible) continue; b.x += 1.5 * dt; b.m.position.set(O.x + b.x, 0.07, Z); if (b.x > KX - 0.3) { b.m.visible = false; phase = "open"; pt = 2.2; sfx("boss_stun"); } }
-    if (hit("KeyJ")) { sfx("saber_swing", 0.4); if (hx > KX - 0.5) { if (phase === "open") { hits++; sfx("saber_hit"); if (hits >= need) { hits = 0; sfx("crown_drop"); G.crowns++; G.score += 100; head++; phase = "idle"; pt = 1.2; } } else sfx("clang", 0.5); } }
+    if (hit("KeyJ")) { sfx("saber_swing", 0.4); if (hx > KX - 0.6) { if (phase === "open") { hits++; sfx("saber_hit"); if (hits >= need) { hits = 0; sfx("crown_drop"); G.crowns++; G.score += 100; head++; phase = "idle"; pt = 1.2; } } else sfx("clang", 0.5); } }
     hero.position.set(O.x + hx, hy, Z); hero.rotation.y = Math.PI / 2; hero.visible = inv <= 0 || Math.sin(t * 30) > 0;
     camera.position.set(O.x + 0.3, 0.85, Z + 2.6); camera.lookAt(O.x + 0.3, 0.35, Z);
     hud(`· Короны ${head}/7`);
@@ -351,15 +360,15 @@ async function rhythm() { // crack the Krakatuk nut: 8 marks, 6 hits
   const code = { "←": "ArrowLeft", "↑": "ArrowUp", "→": "ArrowRight", "↓": "ArrowDown" };
   playMusic("music_rhythm");
   for (let tries = 0; ; tries++) {
-    ov(`<div class="spread flip"><div class="pg l"><h2>Орех Кракатук</h2><p>Жми стрелку, когда её кружок горит. Нужно 6 из 8.</p></div><div class="pg r"><div id="notes">${seq.map(s => `<span class="note">${s}</span>`).join("")}</div><div class="keys" id="rk">Готовься…</div></div></div>`);
+    ov(`<div class="spread flip"><div class="pg l"><h2>Орех Кракатук</h2><p>Жми стрелку, когда её кружок горит. Нужно 5 из 8.</p></div><div class="pg r"><div id="notes">${seq.map(s => `<span class="note">${s}</span>`).join("")}</div><div class="keys" id="rk">Готовься…</div></div></div>`);
     await wait(900); let ok = 0; const els = [...document.querySelectorAll(".note")];
     for (let i = 0; i < 8; i++) {
       els[i].classList.add("now"); const want = code[seq[i]];
-      const got = await new Promise(res => { const k = e => { if (e.key.startsWith("Arrow")) { removeEventListener("keydown", k); res(e.key === want); } }; addEventListener("keydown", k); setTimeout(() => { removeEventListener("keydown", k); res(false); }, 900 / (BOT ? SPEED : 1)); if (BOT) setTimeout(() => dispatchEvent(new KeyboardEvent("keydown", { key: want })), 200 / SPEED); });
+      const got = await new Promise(res => { const k = e => { if (e.key.startsWith("Arrow")) { removeEventListener("keydown", k); res(e.key === want); } }; addEventListener("keydown", k); setTimeout(() => { removeEventListener("keydown", k); res(false); }, 1100 / (BOT ? SPEED : 1)); if (BOT) setTimeout(() => dispatchEvent(new KeyboardEvent("keydown", { key: want })), 200 / SPEED); });
       els[i].classList.remove("now"); els[i].classList.add(got ? "hit" : "miss"); sfx(got ? "rhythm_hit" : "rhythm_miss", 0.5); if (got) ok++;
       await wait(150);
     }
-    if (ok >= 6 || tries >= 2) { sfx("nut_crack"); G.score += ok * 10; $("rk").textContent = ok >= 6 ? "Орех раскололся!" : "Дроссельмейер помог: орех раскололся."; await wait(1000); break; }
+    if (ok >= 5 || tries >= 1) { sfx("nut_crack"); G.score += ok * 10; $("rk").textContent = ok >= 6 ? "Орех раскололся!" : "Дроссельмейер помог: орех раскололся."; await wait(1000); break; }
     $("rk").textContent = "Мимо. Ещё раз!"; await wait(900);
   }
   ov("");
@@ -407,10 +416,10 @@ const LEVELS = [
     await bookPages("Сказка о твёрдом орехе", [{ h: "Семь шагов назад…", t: "«Отдав ядро, закрой глаза и сделай семь шагов назад, не споткнувшись.»", voice: "voice_l2_astrologer_2" }, { h: "На седьмом шаге юноша наступил на Мышильду.", t: "Проклятие перешло на него: он стал Щелкунчиком.", voice: "voice_l2_mouserinks" }, { h: "", t: "Дроссельмейер перелистывает страницу назад, в полночь.", voice: "voice_l2_dross_return" }]);
     return "won";
   } },
-  { id: "l3", title: "Глава третья. Полночная битва", play: () => defense({ music: "music_battle", hp: 10, hpName: "Шкаф", waves: [6, 8, 10], intro: ["voice_hint_l3"] }).then(async r => { if (r === "won") await say("voice_l3_king"); return r; }) },
+  { id: "l3", title: "Глава третья. Полночная битва", play: () => defense({ music: "music_battle", hp: 10, hpName: "Шкаф", waves: [5, 6, 8], intro: ["voice_hint_l3"] }).then(async r => { if (r === "won") await say("voice_l3_king"); return r; }) },
   { id: "l4", title: "Глава четвёртая. Шантаж Мышиного короля", play: async () => {
     await bookPages("Утро", [{ h: "Мари проснулась с перевязанной рукой.", t: "«Тебе приснилось, Мари.»", voice: "voice_l4_mama" }, { h: "Крёстный рассказал ей сказку о твёрдом орехе.", t: "", voice: "voice_l4_marie_nephew" }, { h: "Ночь. Шёпот из-под пола…", t: "", voice: "voice_l4_king_whisper" }, { h: "", t: "", voice: "voice_l4_marie_dolls" }, { h: "", t: "", voice: "voice_l4_king_more" }]);
-    const r = await defense({ music: "music_night", hp: 12, hpName: "Полки", waves: [8, 8, 8], clock: 45, hitSfx: "shelf_alarm", intro: ["voice_hint_l4"] });
+    const r = await defense({ music: "music_night", hp: 12, hpName: "Полки", waves: [6, 6, 6], clock: 30, hitSfx: "shelf_alarm", intro: ["voice_hint_l4"] });
     if (r === "won") { await say("voice_l4_marie_fritz"); await say("voice_l4_fritz_saber"); await say("voice_l4_nutcracker_saber"); }
     return r;
   } },
@@ -436,7 +445,7 @@ const LEVELS = [
 ];
 
 // ---------- flow ----------
-async function card(title) { hudShow(false); ov(`<div class="spread flip"><div class="pg l"><h2>${title}</h2></div><div class="pg r"><div class="keys">Enter: дальше</div></div></div>`); sfx("card_whoosh", 0.5); await wait(1500); ov(""); }
+async function card(title) { hudShow(false); ov(`<div class="spread flip"><div class="pg l"><h2>${title}</h2></div><div class="pg r"><div class="keys">Enter: дальше</div></div></div>`); sfx("card_whoosh", 0.5); await wait(800); ov(""); }
 async function playLevel(i) {
   const L = LEVELS[i]; G.level = i; G.defeats = 0;
   for (;;) {
