@@ -11,7 +11,7 @@
 | Сценарий: правила, уровни, тайминги, состояния, приёмка | `docs/scenario.md` | готов к сборке, числа баланса проверяются плейтестом |
 | Музыка (10 треков) и звуки (76) | `assets/audio/*.ogg`, `*.mp3` | готовы, синтез кодом, CC0 |
 | Озвучка `voice_*` (50 файлов) | `assets/audio/` | **временная**, см. «Блокер» ниже |
-| Референсы HUD, окон, меню | `docs/ui/` | картинки для художников, не финальная графика |
+| Референсы HUD, окон, меню | `docs/ui/` | картинки и живые HTML-макеты (`docs/ui/book/`), не финальная графика |
 | Сцены, спрайты, фоны, `src/` | | только план в `docs/scenario.md` |
 
 ## Блокер: озвучка
@@ -38,7 +38,8 @@ python tools/audio/gen_audio.py                # все звуки и музык
 python tools/audio/gen_audio.py snow           # только файлы, в имени которых есть "snow"
 python tools/audio/gen_audio.py --voice DIR    # закодировать voice_*.wav из папки DIR
 python tools/audio/voices_fish.py DIR [id]     # временная озвучка в DIR (нужен FISH_API_KEY)
-python tools/ui/hud_ref.py                     # docs/ui/hud/*.png (также popups_ref.py, screens_ref.py)
+python tools/ui/hud_ref.py                     # docs/ui/hud/*.png
+python tools/ui/book_ref.py                    # docs/ui/book/*.png из макетов menu.html и screens.html
 python -m unittest discover tools/audio        # проверки инструментов
 ```
 

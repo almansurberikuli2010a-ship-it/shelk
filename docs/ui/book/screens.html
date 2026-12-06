@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Щелкунчик: все экраны в стиле книги</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,700&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--red:#B3262B;--red-d:#6E1216;--gold:#E8B04A;--gold-d:#8A5A12;--gold-l:#FFE3A3;--pine:#2F6B2A;--pine-d:#1C4419;--paper:#F4E9CF;--paper-d:#D9C49A;--brown:#3b250a;--snow:#F4F8FF}
+*{box-sizing:border-box}
+body{margin:0;background:#17121c;color:#efe4cc;font:16px/1.5 "PT Serif",Georgia,serif}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+h1{font:italic 700 32px/1.1 "Cormorant Garamond",serif;color:var(--gold-l);margin:0 0 6px}
+.lead{margin:0 0 24px;color:#cbbfa6;max-width:80ch}
+section{margin:0 0 44px}
+h2{font:700 24px/1.2 "Cormorant Garamond",serif;color:var(--gold);margin:0 0 2px}
+.why{margin:0 0 10px;color:#bfb39a;font-size:15px;max-width:84ch}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;outline:1px solid #3a2f40}
+.scene{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;overflow:hidden;font-size:16px}
+.ctl{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#a99d84;font-size:14px}
+.ctl button{font:14px "PT Serif";background:#2a2130;color:#efe4cc;border:1px solid #5a4a3a;border-radius:4px;padding:5px 12px;cursor:pointer}
+
+/* game backdrop: living room at night, glass cabinet */
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 30% 60%,#3d2c3c,#1b1420 75%);transition:filter .5s}
+.bg .floor{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(#3a2418,#24150d)}
+.bg .snowfloor{position:absolute;left:0;right:0;bottom:104px;height:22px;background:#e9eff9;border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.9}
+.bg .cab{position:absolute;left:520px;top:70px;width:300px;height:360px;border:12px solid #5a3220;border-top-width:26px;background:linear-gradient(115deg,#2a2340,#161226 60%);box-shadow:inset 0 0 50px #000a}
+.bg .cab i{position:absolute;left:0;right:0;height:8px;background:#6e4228}
+.bg .hero{position:absolute;left:250px;bottom:118px}
+.bg.sepia{filter:sepia(1) saturate(.6) brightness(.7)}
+
+/* shared: parchment, spread, tags, ribbon */
+.parch{background:linear-gradient(180deg,#f7eed8,var(--paper) 40%,#eadbb6);color:var(--brown);box-shadow:0 10px 30px #000a}
+.spread{position:absolute;left:150px;top:46px;width:660px;height:430px;display:flex;transform:perspective(1400px) rotateX(5deg);transform-origin:50% 100%;filter:drop-shadow(0 18px 26px #000c)}
+.spread::before{content:"";position:absolute;inset:-12px -14px -14px;background:linear-gradient(100deg,#7a1c20,#4a0e12);border-radius:8px;z-index:-1}
+.pg{position:relative;flex:1;padding:34px 34px 28px;color:var(--brown)}
+.pg.l{background:linear-gradient(90deg,var(--paper) 80%,#d9c49a);border-radius:4px 0 0 4px}
+.pg.r{background:linear-gradient(-90deg,var(--paper) 80%,#d9c49a);border-radius:0 4px 4px 0}
+.pg h3{margin:0 0 10px;font:italic 700 38px/1 "Cormorant Garamond",serif;color:var(--red-d)}
+.pg .meta{font-size:15px;color:#6a5030;margin:0 0 4px}
+.enter{animation:enter .55s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes enter{from{opacity:0;transform:perspective(1400px) rotateX(35deg) translateY(40px) scale(.92)}}
+.tag{all:unset;cursor:pointer;position:relative;display:inline-block;min-width:150px;padding:9px 16px;text-align:center;font:17px "PT Serif",serif;color:#3b2a1a;background:linear-gradient(#efe3c6,#d2bf98);border:2px solid #b9a06e;border-radius:3px 3px 12px 12px;box-shadow:0 5px 10px #0005;transform-origin:50% -20px;margin-top:22px}
+.tag::before{content:"";position:absolute;left:50%;top:-22px;width:2px;height:20px;margin-left:-1px;background:var(--gold)}
+.tag.on{background:linear-gradient(#c33a3f,var(--red) 60%,var(--red-d));color:#fff3dc;border-color:var(--gold)}
+.tag:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.tag.swing{animation:swing 1.1s cubic-bezier(.3,1.6,.5,1)}
+@keyframes swing{0%{transform:rotate(0)}20%{transform:rotate(8deg)}45%{transform:rotate(-5deg)}70%{transform:rotate(2deg)}100%{transform:rotate(0)}}
+.keys{font:italic 15px "PT Serif";color:#8a6a3a}
+.ribbon{position:absolute;padding:6px 18px 6px 14px;font:italic 700 18px "Cormorant Garamond",serif;color:#fff3dc;background:var(--red);clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%)}
+.ribbon.green{background:var(--pine)}
+.crown{display:inline-block;width:40px;height:30px;margin:0 2px;clip-path:polygon(0 100%,0 25%,20% 55%,35% 10%,50% 50%,65% 10%,80% 55%,100% 25%,100% 100%);background:linear-gradient(var(--gold-l),var(--gold) 55%,var(--gold-d))}
+.crown.dull{background:#c9b48a;opacity:.55}
+
+/* 1 difficulty */
+.cover{position:absolute;left:365px;top:30px;width:230px;height:300px;border-radius:3px 10px 10px 3px;background:linear-gradient(100deg,#a3232a,#5e0f14);box-shadow:inset 0 0 0 10px #0000,inset 0 0 0 12px var(--gold),inset 0 0 0 16px #0000,inset 0 0 0 17px var(--gold-d),inset -14px 0 30px #0006,0 18px 30px #000a;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cover b{font:italic 700 40px/1 "Cormorant Garamond",serif;color:var(--gold-l)}
+.cover small{font:500 20px "Cormorant Garamond",serif;color:var(--gold);margin-top:6px}
+.cover .nut{width:60px;height:60px;border-radius:50%;margin-top:16px;background:radial-gradient(circle at 35% 30%,#FFE9A8,#D9982B 55%,#7A4A0C)}
+.diff{position:absolute;left:0;right:0;top:318px;display:flex;justify-content:center;gap:24px}
+.diff .tag{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.diff .tag.on{transform:translateY(12px)}
+.diffnote{position:absolute;left:0;right:0;top:432px;text-align:center;font:italic 18px "PT Serif";color:#efe4cc}
+
+/* 2 level card: page turn */
+.leaf{position:absolute;inset:18px 30px;transform-origin:left center;transform:perspective(1600px) rotateY(92deg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-radius:4px}
+.leaf.go{animation:leaf 1.9s cubic-bezier(.45,.05,.3,1) both}
+@keyframes leaf{0%{transform:perspective(1600px) rotateY(92deg)}26%{transform:perspective(1600px) rotateY(0)}74%{transform:perspective(1600px) rotateY(0)}100%{transform:perspective(1600px) rotateY(-92deg)}}
+.leaf .ch{font:500 20px "Cormorant Garamond",serif;letter-spacing:4px;color:var(--gold-d)}
+.leaf .nm{font:italic 700 60px/1.05 "Cormorant Garamond",serif;color:var(--red-d);margin:6px 0 14px}
+.leaf .rule{width:300px;height:2px;background:linear-gradient(90deg,transparent,var(--gold-d),transparent)}
+
+/* 3 HUD */
+.garland{position:absolute;left:-10px;right:-10px;top:-6px;height:44px}
+.balls{position:absolute;left:46px;top:20px;display:flex;gap:26px}
+.bwrap{position:relative;width:38px;height:70px;transform-origin:50% 0}
+.bwrap::before{content:"";position:absolute;left:18px;top:0;width:2px;height:20px;background:var(--gold)}
+.bwrap .cap{position:absolute;left:12px;top:18px;width:14px;height:8px;background:linear-gradient(var(--gold-l),var(--gold-d));border-radius:2px}
+.ball{position:absolute;left:0;top:24px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffe0da 0,#f06a5f 16%,var(--red) 52%,var(--red-d) 100%);box-shadow:0 6px 10px #0008}
+.ball::after{content:"";position:absolute;left:6px;right:6px;top:16px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold-d),var(--gold-l),var(--gold-d));opacity:.9}
+.bwrap.hit{animation:hitswing .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hitswing{20%{transform:rotate(-16deg)}50%{transform:rotate(9deg)}80%{transform:rotate(-3deg)}}
+.bwrap .crack{position:absolute;left:0;top:24px;width:38px;height:38px;opacity:0}
+.bwrap.hit .crack{opacity:1}
+.bwrap.lost .ball{background:none;box-shadow:none;border:2px dashed #ffffff4d}
+.bwrap.lost .ball::after,.bwrap.lost .crack{display:none}
+.shard{position:absolute;width:8px;height:8px;background:var(--red);clip-path:polygon(0 0,100% 30%,40% 100%)}
+.score{position:absolute;right:30px;top:24px;display:flex;align-items:center;gap:12px;font:italic 700 34px "Cormorant Garamond",serif;color:var(--gold-l);text-shadow:0 2px 6px #000}
+.walnut{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#D9982B 55%,#7A4A0C);box-shadow:0 4px 8px #0008;position:relative}
+.walnut::before{content:"";position:absolute;left:50%;top:5px;bottom:5px;width:2px;margin-left:-1px;background:#7a4a0c99}
+.score.pop .walnut{animation:hop .55s cubic-bezier(.3,1.8,.5,1)}
+@keyframes hop{40%{transform:translateY(-12px) rotate(25deg)}}
+.plus{position:absolute;right:120px;top:20px;font:italic 700 26px "Cormorant Garamond",serif;color:var(--gold-l);animation:rise 1s ease-out both;pointer-events:none}
+@keyframes rise{to{transform:translateY(-30px);opacity:0}}
+.sled{position:absolute;left:26px;bottom:20px;width:210px;height:120px}
+.sb{position:absolute;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e6eef9 50%,#a9c3e6);box-shadow:0 2px 3px #0005;transition:transform .45s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.sb.off{transform:translate(60px,-80px) scale(.4);opacity:0}
+.sb.ghost{border:1.5px dashed #ffffff55;background:none;box-shadow:none}
+.keyhint{position:absolute;right:26px;bottom:22px;display:flex;gap:22px}
+.kh{display:flex;align-items:center;gap:8px;font:italic 18px "PT Serif";color:#f1e6cc;text-shadow:0 1px 3px #000}
+.kh b{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#3a2c26;border:3px solid var(--gold);font:700 20px "PT Serif";color:var(--gold-l);font-style:normal}
+.kh.off{opacity:.35}
+
+/* 3b level extras */
+.panes{position:absolute;left:40px;top:26px;display:flex;gap:4px;padding:6px;border:3px solid var(--gold);border-radius:4px;background:#2a2130cc}
+.pane{width:20px;height:30px;background:linear-gradient(135deg,#cfe0ff88,#6f8fc044 50%,#cfe0ff66);border:1px solid #cfe0ff}
+.pane.broken{background:linear-gradient(135deg,#0004,#0002);border-style:dashed;opacity:.5}
+.tokens{position:absolute;right:30px;top:82px;display:flex;align-items:center;gap:6px;font:italic 700 24px "Cormorant Garamond",serif;color:var(--gold-l)}
+.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c9ced6 50%,#7d838c);margin-left:-12px;box-shadow:0 2px 3px #0006}
+.shelves{position:absolute;left:40px;top:120px;display:flex;flex-direction:column;gap:12px}
+.sh{display:flex;align-items:center;gap:10px;font:16px "PT Serif";color:#f1e6cc}
+.sh .bar{width:150px;height:14px;border-radius:7px;background:#00000066;border:2px solid var(--gold-d);overflow:hidden}
+.sh .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),#f06a5f);transition:width .6s}
+.greed{position:absolute;right:40px;top:150px;width:40px;height:200px;border:3px solid var(--gold-d);border-radius:20px;background:#0006;overflow:hidden}
+.greed i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#8a7a9a,#4a3a5a);transition:height .6s}
+.greedlbl{position:absolute;right:20px;top:360px;width:80px;text-align:center;font:italic 15px "PT Serif";color:#f1e6cc}
+.clock{position:absolute;left:446px;top:20px;width:68px;height:68px;border-radius:50%;background:radial-gradient(#f7eed8,#d9c49a);border:4px solid var(--gold);box-shadow:0 4px 10px #0008}
+.clock i{position:absolute;left:50%;top:50%;width:3px;height:24px;margin-left:-1.5px;background:var(--brown);transform-origin:50% 100%;translate:0 -100%;transition:transform 1s}
+.clock span{position:absolute;left:0;right:0;top:72px;text-align:center;font:italic 16px "PT Serif";color:#f1e6cc}
+
+/* 4 dialog */
+.dlg{position:absolute;left:90px;right:90px;bottom:18px;height:150px;padding:34px 60px 22px 50px;border-radius:4px;clip-path:polygon(0 6%,3% 0,7% 5%,12% 1%,18% 5%,25% 0,33% 4%,41% 1%,50% 5%,58% 0,66% 4%,74% 1%,82% 5%,89% 0,95% 4%,100% 1%,100% 100%,0 100%);transform:translateY(180px);transition:transform .45s cubic-bezier(.2,.9,.3,1.1)}
+.dlg.up{transform:none}
+.dlg .txt{font:italic 24px/1.45 "PT Serif",serif}
+.dlg .ribbon{left:40px;top:-2px;transform:translateY(-60%)}
+.dlgwrap{position:absolute;left:0;right:0;bottom:0;height:200px}
+.dlgwrap .ribbon{left:130px;bottom:146px;z-index:2;transform:translateY(40px);opacity:0;transition:.4s .2s}
+.dlgwrap.up .ribbon{transform:none;opacity:1}
+.curl{position:absolute;right:16px;bottom:12px;width:30px;height:30px;background:linear-gradient(135deg,transparent 50%,#d9c49a 50%,#b9a06e);opacity:0;transition:opacity .2s}
+.curl.on{opacity:1;animation:nudge 1.2s ease-in-out 2}
+@keyframes nudge{50%{transform:translate(-3px,-3px)}}
+.sprig{position:absolute;right:30px;top:6px;width:90px;height:34px}
+
+/* 5 defeat */
+.lid{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(100deg,#7a1c20,#3d0b0e);box-shadow:inset 0 0 0 12px #0000,inset 0 0 0 14px var(--gold-d);transition:transform .35s cubic-bezier(.6,0,.9,.5)}
+.lid.l{left:0;transform:translateX(-101%)}.lid.r{right:0;transform:translateX(101%)}
+.closed .lid{transform:none}
+.dtext{position:absolute;left:0;right:0;top:300px;text-align:center;font:italic 700 56px "Cormorant Garamond",serif;color:var(--gold-l);opacity:0;transition:opacity .25s .3s;text-shadow:0 3px 10px #000}
+.closed .dtext{opacity:1}
+.dball{position:absolute;left:444px;top:150px;width:72px;height:72px;opacity:0}
+.closed .dball{opacity:1}
+
+/* 6 choice, 7 pause, 8 result */
+.tags-col{display:flex;flex-direction:column;align-items:center;gap:0}
+.memory{font:italic 26px/1.4 "PT Serif";margin-top:40px}
+.locked .tag{opacity:.35;pointer-events:none}
+.tag{transition:opacity .25s}
+.confirm{position:absolute;left:300px;top:170px;width:360px;padding:26px 24px 20px;text-align:center;border-radius:4px;display:none;z-index:5}
+.confirm.on{display:block;animation:enter .35s both}
+.stat{display:flex;justify-content:space-between;font-size:16px;border-bottom:1px dotted #b9a06e;padding:3px 0}
+.big{font:italic 700 52px/1 "Cormorant Garamond",serif;color:var(--red-d);text-align:center;margin:14px 0 4px}
+.seal{position:absolute;right:24px;top:28px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#d24a4f,var(--red) 50%,#6e1216);color:#fff3dc;display:flex;align-items:center;justify-content:center;text-align:center;font:italic 700 18px/1.1 "Cormorant Garamond",serif;transform:rotate(-14deg) scale(0);box-shadow:0 4px 8px #0006}
+.seal.on{animation:stamp .5s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes stamp{0%{transform:rotate(-14deg) scale(2.2);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+.namef{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:15px}
+.namef input{font:16px "PT Serif";width:140px;padding:4px 8px;border:1px solid #b9a06e;background:#fffaf0;color:var(--brown);border-radius:3px}
+.crowns .crown{opacity:0;transform:translateY(-30px)}
+.crowns.go .crown{animation:drop .4s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes drop{to{opacity:1;transform:none}}
+.flake{position:absolute;top:-8px;border-radius:50%;background:#fff;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translate3d(var(--dx),560px,0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.flake{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Все экраны в стиле книги</h1>
+<p class="lead">Одно правило на всю игру: кнопки висят биркой на нитке (как в меню), всё, что «пишется» игре, появляется на страницах книги, а игровой интерфейс сделан из ёлочных вещей (шары, орехи, санки со снежками). Под каждым экраном кнопки макета, чтобы повторить анимацию; в игре их нет.</p>
+
+<section id="s1">
+<h2>1. Выбор сложности</h2>
+<p class="why">После «Играть»: книга сказки уже перед игроком обложкой, под ней три бирки. Выбрали, и книга ложится на стол и раскрывается (как в макете полки). Esc возвращает книгу на полку.</p>
+<div class="stage"><div class="scene">
+  <div class="bg" style="background:radial-gradient(ellipse 70% 70% at 50% 40%,#3a2630,#140e14 75%)"></div>
+  <div class="cover enter"><b>Щелкунчик</b><small>и Мышиный король</small><div class="nut"></div></div>
+  <div class="diff" id="diff"><button class="tag" type="button">Лёгкая</button><button class="tag on" type="button">Нормальная</button><button class="tag" type="button">Сложная</button></div>
+  <div class="diffnote" id="diffnote"></div>
+</div></div>
+<div class="ctl"><span>← → выбор, Enter: начать</span></div>
+</section>
+
+<section id="s2">
+<h2>2. Карточка уровня</h2>
+<p class="why">Новая глава: страница перелистывается на экран, держится, уходит дальше. 1.5 сек, Enter пропускает. Шелест страницы `card_whoosh`.</p>
+<div class="stage"><div class="scene">
+  <div class="bg"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="leaf parch" id="leaf"><div class="ch">ГЛАВА ПЕРВАЯ</div><div class="nm">Пробуждение в шкафу</div>
+    <svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true"><rect x="30" y="6" width="60" height="70" fill="none" stroke="#3b250a" stroke-width="2"/><line x1="30" y1="30" x2="90" y2="30" stroke="#3b250a"/><line x1="30" y1="52" x2="90" y2="52" stroke="#3b250a"/><path d="M52 20 v-8 h8 v8 M50 28 h12 v-8 h-12z" fill="none" stroke="#3b250a"/><g stroke="#3b250a" stroke-width="1"><line x1="10" y1="10" x2="10" y2="22"/><line x1="4" y1="16" x2="16" y2="16"/><line x1="6" y1="12" x2="14" y2="20"/><line x1="14" y1="12" x2="6" y2="20"/><line x1="110" y1="40" x2="110" y2="52"/><line x1="104" y1="46" x2="116" y2="46"/></g></svg>
+    <div class="rule" style="margin-top:12px"></div><div class="keys" style="margin-top:12px">Enter: пропустить</div></div>
+</div></div>
+<div class="ctl"><button type="button" data-run="leaf">Повторить</button></div>
+</section>
+
+<section id="s3">
+<h2>3. Игровой интерфейс (HUD)</h2>
+<p class="why">Сердца = шары на еловой ветке: удар раскачивает шар и даёт трещину, потеря разбивает его. Счёт = золотой орех, подпрыгивает при очках. Снег = санки с горкой снежков 4+3+2+1: снежок падает в горку или улетает. Подсказки клавиш в золотых кольцах, тусклые, когда действие недоступно; у E подпись текущего действия.</p>
+<div class="stage"><div class="scene" id="hudscene">
+  <div class="bg"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div>
+    <svg class="hero" width="40" height="92" viewBox="0 0 40 92" aria-hidden="true"><rect x="10" y="0" width="20" height="22" rx="3" fill="#2a2130"/><rect x="8" y="20" width="24" height="5" fill="#e8b04a"/><circle cx="20" cy="33" r="9" fill="#f1d6b4"/><rect x="8" y="42" width="24" height="26" rx="3" fill="#b3262b"/><rect x="10" y="68" width="9" height="24" fill="#2a2130"/><rect x="21" y="68" width="9" height="24" fill="#2a2130"/></svg></div>
+  <svg class="garland" viewBox="0 0 980 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q245 34 490 16 T980 14" stroke="#1C4419" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M0 14 Q245 34 490 16 T980 14" stroke="#2F6B2A" stroke-width="8" fill="none" stroke-dasharray="3 5"/><g fill="#ffd27a">
+  <circle cx="160" cy="24" r="3.5"/><circle cx="330" cy="24" r="3.5"/><circle cx="640" cy="22" r="3.5"/><circle cx="800" cy="18" r="3.5"/></g></svg>
+  <div class="balls" id="balls"></div>
+  <div class="score" id="score"><div class="walnut"></div><span>125 орехов</span></div>
+  <div class="sled" id="sled"><svg width="210" height="50" viewBox="0 0 210 50" style="position:absolute;left:0;bottom:0" aria-hidden="true"><path d="M14 8 H170 L160 34 H24 Z" fill="#B3262B" stroke="#6E1216" stroke-width="3"/><path d="M34 20 q14 -10 28 0 t28 0 t28 0 t28 0" stroke="#E8B04A" stroke-width="3" fill="none"/><path d="M6 44 H180 q22 0 22 -18" stroke="#E8B04A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M40 34 v10 M144 34 v10" stroke="#8A5A12" stroke-width="4"/></svg></div>
+  <div class="keyhint"><div class="kh"><b>K</b>строить</div><div class="kh"><b>L</b>катать ком</div><div class="kh" id="ekey"><b>E</b>растопить</div></div>
+  <div class="flakes"></div>
+</div></div>
+<div class="ctl"><button type="button" id="b-hit">Удар</button><button type="button" id="b-pts">+50 очков</button><button type="button" id="b-snow1">Снег +1</button><button type="button" id="b-snow3">Стена: снег −3</button><button type="button" id="b-heal">Сбросить</button></div>
+</section>
+
+<section id="s3b">
+<h2>3б. Добавки уровней 3 и 4</h2>
+<p class="why">Ур.3: вместо шаров счётчик шкафа из стеклянных ячеек (мышь дошла: ячейка трескается), жетоны жестяными монетами. Ур.4: полки как три шкалы, жадность короля серой колбой справа, часы ночи 3:00 → 6:00 по центру.</p>
+<div class="stage"><div class="scene">
+  <div class="bg"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="panes" id="panes"></div>
+  <div class="score"><div class="walnut"></div><span>340 орехов</span></div>
+  <div class="tokens" id="tokens"></div>
+  <div class="shelves" id="shelves"></div>
+  <div class="clock" id="clock"><i></i><span>3:00</span></div>
+  <div class="greed"><i id="greed" style="height:20%"></i></div><div class="greedlbl">Жадность короля</div>
+</div></div>
+<div class="ctl"><button type="button" id="b-cab">Мышь дошла до шкафа</button><button type="button" id="b-night">Ночь идёт</button></div>
+</section>
+
+<section id="s4">
+<h2>4. Окно диалога и подсказка</h2>
+<p class="why">Полоска страницы с рваным краем поднимается снизу, имя на ленте-закладке, текст печатается 30 символов в секунду. Когда строка готова, загибается уголок страницы (это «Enter дальше»). Подсказки Дроссельмейера на зелёной ленте с веточкой.</p>
+<div class="stage"><div class="scene">
+  <div class="bg"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="dlgwrap" id="dlgwrap"><div class="ribbon" id="dname">Щелкунчик</div>
+    <div class="dlg parch" id="dlg"><div class="txt" id="dtxt"></div><div class="curl" id="curl"></div>
+    <svg class="sprig" id="sprig" viewBox="0 0 90 34" aria-hidden="true" style="display:none"><path d="M4 26 Q45 6 86 20" stroke="#1C4419" stroke-width="4" fill="none"/><g stroke="#2F6B2A" stroke-width="3"><line x1="20" y1="20" x2="14" y2="8"/><line x1="36" y1="15" x2="32" y2="3"/><line x1="52" y1="13" x2="52" y2="1"/><line x1="68" y1="15" x2="72" y2="4"/></g><circle cx="44" cy="22" r="5" fill="#B3262B"/><circle cx="60" cy="22" r="4" fill="#E8B04A"/></svg></div></div>
+</div></div>
+<div class="ctl"><button type="button" id="b-line">Реплика</button><button type="button" id="b-hint">Подсказка</button></div>
+</section>
+
+<section id="s5">
+<h2>5. Поражение</h2>
+<p class="why">«Сказка прервалась…»: краски уходят в сепию, книга захлопывается, на обложке разбитый шар. 1 сек, затем книга открывается на чекпоинте. Звук `defeat`.</p>
+<div class="stage"><div class="scene" id="defscene">
+  <div class="bg" id="defbg"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="lid l"></div><div class="lid r"></div>
+  <svg class="dball" viewBox="0 0 38 38" aria-hidden="true"><path d="M4 30 A16 16 0 0 1 34 30 L28 24 L22 32 L16 22 L10 30 Z" fill="#B3262B"/><path d="M14 4 h10 v4 h-10z" fill="#E8B04A"/></svg>
+  <div class="dtext">Сказка прервалась…</div>
+</div></div>
+<div class="ctl"><button type="button" id="b-def">Повторить</button></div>
+</section>
+
+<section id="s6">
+<h2>6. Окно выбора после 3-го поражения</h2>
+<p class="why">Игра стоит, книга раскрыта: слева реплика памяти, справа две бирки. Первые 0.5 сек бирки бледные и не нажимаются (игрок мог ещё держать Enter). ← → выбирают, Enter подтверждает.</p>
+<div class="stage"><div class="scene">
+  <div class="bg" style="filter:brightness(.45)"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="spread enter" id="choice">
+    <div class="pg l"><div class="ribbon" style="left:-6px;top:26px">Щелкунчик</div><div class="memory">«Сколько бы раз ни начиналось, я дойду до конца.»</div></div>
+    <div class="pg r"><div class="tags-col" style="margin-top:40px"><button class="tag on" type="button">Ещё раз</button><button class="tag" type="button">Пропустить уровень</button></div>
+      <div class="keys" style="text-align:center;margin-top:30px">← →: выбор, Enter: подтвердить</div></div>
+  </div>
+</div></div>
+<div class="ctl"><button type="button" id="b-choice">Повторить появление</button></div>
+</section>
+
+<section id="s7">
+<h2>7. Пауза</h2>
+<p class="why">Книга раскрыта поверх затемнённой игры. Слева где мы (глава, сложность), справа бирки. «Начать заново» и «В главное меню» спрашивают подтверждение на отдельной карточке, по умолчанию «Нет».</p>
+<div class="stage"><div class="scene">
+  <div class="bg" style="filter:brightness(.4)"><div class="cab"><i style="top:110px"></i><i style="top:220px"></i></div><div class="floor"></div><div class="snowfloor"></div></div>
+  <div class="spread enter" id="pause">
+    <div class="pg l"><h3>Пауза</h3><p class="meta">Глава третья. Полночная битва</p><p class="meta">Сложность: Нормальная</p>
+      <svg width="60" height="120" viewBox="0 0 60 120" style="position:absolute;left:40px;bottom:34px" aria-hidden="true"><rect x="22" y="40" width="16" height="70" fill="#efe2c2" stroke="#3b250a"/><path d="M30 8 C22 22 24 32 30 36 C36 32 38 22 30 8Z" fill="#E8B04A"/><rect x="14" y="108" width="32" height="6" fill="#8A5A12"/></svg></div>
+    <div class="pg r"><div class="tags-col" id="ptags"><button class="tag on" type="button">Продолжить</button><button class="tag" type="button">Начать уровень заново</button><button class="tag" type="button">Настройки</button><button class="tag" type="button">Управление</button><button class="tag" type="button">В главное меню</button></div></div>
+  </div>
+  <div class="confirm parch" id="confirm"><div style="font:italic 22px 'PT Serif'">Прогресс уровня пропадёт. Точно?</div><div style="display:flex;justify-content:center;gap:20px"><button class="tag on" type="button" style="min-width:100px">Нет</button><button class="tag" type="button" style="min-width:100px">Да</button></div></div>
+</div></div>
+<div class="ctl"><span>↑ ↓ выбор, Enter: нажать, Esc: продолжить</span></div>
+</section>
+
+<section id="s8">
+<h2>8. Экран результата</h2>
+<p class="why">Последний разворот книги. Слева 7 корон (срубленные саблей золотые, полученные пропуском бледные) и строки статистики, справа итог набегает (`score_tick`), при рекорде падает сургучная печать (`record_new`) и появляется поле имени.</p>
+<div class="stage"><div class="scene">
+  <div class="bg" style="background:radial-gradient(ellipse 70% 70% at 50% 40%,#3a2630,#140e14 75%)"></div>
+  <div class="spread" id="result">
+    <div class="pg l"><h3>Сказка окончена</h3>
+      <div class="crowns" id="crowns"><span class="crown"></span><span class="crown"></span><span class="crown"></span><span class="crown"></span><span class="crown"></span><span class="crown dull"></span><span class="crown dull"></span></div>
+      <p class="meta" style="margin:6px 0 10px">Короны саблей: 5 из 7</p>
+      <div class="stat"><span>Сложность</span><span>Нормальная</span></div>
+      <div class="stat"><span>Время игры</span><span>4:52</span></div>
+      <div class="stat"><span>Поражений</span><span>2</span></div>
+      <div class="stat"><span>Пропущено уровней</span><span>0</span></div>
+      <div class="stat"><span>Целость полок</span><span>164%</span></div></div>
+    <div class="pg r"><div class="meta" style="text-align:center;margin-top:18px">Итог</div><div class="big" id="total">0</div><div class="meta" style="text-align:center">орехов</div>
+      <div class="seal" id="seal">новый<br>рекорд!</div>
+      <label class="namef">Ваше имя <input id="nm" maxlength="10" value="Мари"></label>
+      <div style="display:flex;gap:14px;justify-content:center;margin-top:6px"><button class="tag on" type="button" style="min-width:120px">Играть снова</button><button class="tag" type="button" style="min-width:110px">В меню</button></div></div>
+  </div>
+</div></div>
+<div class="ctl"><button type="button" id="b-res">Повторить</button></div>
+</section>
+<p class="why">Цвета прежние: шар #B3262B, золото #E8B04A, снег #F4F8FF, хвоя #2F6B2A, бумага #F4E9CF. Шрифты: Cormorant Garamond для заголовков, PT Serif для текста (у обоих есть кириллица). Все размеры даны в координатах игры 960×540; самый мелкий текст 15 px. При «Уменьшить движение» анимации сокращаются до мгновенных.</p>
+</main>
+<script>
+const fit=()=>document.querySelectorAll(".stage").forEach(s=>s.querySelector(".scene").style.transform=`scale(${s.clientWidth/960})`);addEventListener("resize",fit);fit();
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,still?5:ms));
+const restart=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+function tagGroup(box,{vertical=false,onPick}={}){const ts=[...box.querySelectorAll(".tag")];let cur=ts.findIndex(t=>t.classList.contains("on"));
+  const set=i=>{ts[cur].classList.remove("on");cur=(i+ts.length)%ts.length;ts[cur].classList.add("on");restart(ts[cur],"swing");box.dispatchEvent(new CustomEvent("sel",{detail:cur}))};
+  ts.forEach((t,i)=>{t.onmouseenter=()=>i!==cur&&set(i);t.onfocus=()=>i!==cur&&set(i);t.onclick=()=>onPick&&onPick(i);
+    t.onkeydown=e=>{const nx=vertical?"ArrowDown":"ArrowRight",pv=vertical?"ArrowUp":"ArrowLeft";if(e.key===nx){set(cur+1);ts[cur].focus();e.preventDefault()}if(e.key===pv){set(cur-1);ts[cur].focus();e.preventDefault()}}});
+  return {set,get:()=>cur}}
+/* 1 */
+const notes=["Больше сердечек, подсказки сразу.","Как задумано.","Меньше сердечек, быстрее враги, больше очков."];
+const dn=document.getElementById("diffnote"),diff=document.getElementById("diff");
+tagGroup(diff,{onPick:i=>{dn.textContent="Выбрано: "+["Лёгкая","Нормальная","Сложная"][i]+". Книга ложится на стол…"}});
+diff.addEventListener("sel",e=>dn.textContent=notes[e.detail]);dn.textContent=notes[1];
+/* 2 */
+const leaf=document.getElementById("leaf");document.querySelector('[data-run="leaf"]').onclick=()=>restart(leaf,"go");setTimeout(()=>leaf.classList.add("go"),600);
+/* 3 HUD */
+const balls=document.getElementById("balls");
+const crackSVG='<svg class="crack" viewBox="0 0 38 38"><path d="M19 2 L16 12 L22 18 L15 26 L20 36" stroke="#2a0608" stroke-width="2" fill="none"/></svg>';
+function drawBalls(){balls.innerHTML=[0,1,2].map(()=>`<div class="bwrap"><div class="cap"></div><div class="ball"></div>${crackSVG}</div>`).join("")}drawBalls();let lives=3;
+document.getElementById("b-hit").onclick=async()=>{if(!lives)return;const w=balls.children[lives-1];lives--;restart(w,"hit");await wait(500);
+  for(let k=0;k<7;k++){const s=document.createElement("i");s.className="shard";s.style.cssText=`left:${15+Math.random()*10}px;top:${40}px;transition:transform .6s ease-in,opacity .6s;`;w.appendChild(s);requestAnimationFrame(()=>{s.style.transform=`translate(${(Math.random()-.5)*60}px,${50+Math.random()*40}px) rotate(${Math.random()*360}deg)`;s.style.opacity=0})}
+  w.classList.add("lost")};
+document.getElementById("b-heal").onclick=()=>{drawBalls();lives=3;snow=6;drawSnow();pts=125;sc.querySelector("span").textContent="125 орехов"};
+const sc=document.getElementById("score");let pts=125;
+document.getElementById("b-pts").onclick=()=>{pts+=50;sc.querySelector("span").textContent=pts+" орехов";restart(sc,"pop");const p=document.createElement("div");p.className="plus";p.textContent="+50";document.getElementById("hudscene").appendChild(p);setTimeout(()=>p.remove(),1100)};
+const sled=document.getElementById("sled");const POS=[];[[0,4],[1,3],[2,2],[3,1]].forEach(([row,n])=>{for(let i=0;i<n;i++)POS.push([30+row*14+i*28,40+row*22])});
+let snow=6;function drawSnow(){sled.querySelectorAll(".sb").forEach(x=>x.remove());POS.forEach(([x,y],i)=>{const b=document.createElement("i");b.className="sb"+(i<snow?"":" ghost");b.style.left=x+"px";b.style.bottom=(y+0)+"px";b.style.top="auto";sled.appendChild(b)});document.getElementById("ekey").classList.toggle("off",false)}
+POS.forEach(p=>p[1]=Math.max(0,p[1]));drawSnow();
+const sbs=()=>[...sled.querySelectorAll(".sb")];
+document.getElementById("b-snow1").onclick=()=>{if(snow>=10)return;const b=sbs()[snow];b.classList.remove("ghost");b.animate([{transform:"translateY(-60px)",opacity:0},{transform:"none",opacity:1}],{duration:still?1:450,easing:"cubic-bezier(.3,1.6,.5,1)"});snow++};
+document.getElementById("b-snow3").onclick=()=>{if(snow<3){sled.animate([{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"none"}],{duration:300,iterations:2});return}
+  for(let k=0;k<3;k++){const b=sbs()[snow-1];snow--;b.classList.add("off");setTimeout(()=>{b.classList.remove("off");b.classList.add("ghost")},500)}};
+const hs=document.getElementById("hudscene");if(!still){const f=document.createElement("div");f.className="flakes";for(let i=0;i<30;i++){const d=document.createElement("i");d.className="flake";const z=Math.random(),s=2+z*3;d.style.cssText=`left:${Math.random()*960}px;width:${s}px;height:${s}px;opacity:${.3+z*.5};animation-duration:${10-z*4}s;animation-delay:${-Math.random()*10}s;--dx:${(Math.random()-.5)*60}px`;f.appendChild(d)}hs.appendChild(f)}
+/* 3b */
+const panes=document.getElementById("panes");panes.innerHTML=Array.from({length:10},(_,i)=>`<i class="pane${i>=8?" broken":""}"></i>`).join("");let alive=8;
+document.getElementById("b-cab").onclick=()=>{if(!alive)return;const p=panes.children[alive-1];p.classList.add("broken");p.animate([{transform:"scale(1.3)"},{transform:"none"}],{duration:300});alive--};
+document.getElementById("tokens").innerHTML='Жетоны 6/8 <span style="display:flex;margin-left:14px">'+'<i class="coin"></i>'.repeat(6)+'</span>';
+const shelves=document.getElementById("shelves");const SH=[["Сладости",80],["Книжки",100],["Куклы",62]];
+shelves.innerHTML=SH.map(([n,v])=>`<div class="sh"><span style="width:84px">${n}</span><div class="bar"><i style="width:${v}%"></i></div><span>${v}%</span></div>`).join("");
+let hour=0;document.getElementById("b-night").onclick=()=>{if(hour>=3)return;hour++;const c=document.getElementById("clock");c.querySelector("i").style.transform=`rotate(${90+hour*30}deg)`;c.querySelector("span").textContent=(3+hour)+":00";
+  [...shelves.querySelectorAll(".sh")].forEach((s,i)=>{const v=Math.max(0,SH[i][1]-hour*(10+i*8));s.querySelector("i").style.width=v+"%";s.lastChild.textContent=v+"%"});
+  document.getElementById("greed").style.height=(20+hour*22)+"%"};
+document.querySelector("#clock i").style.transform="rotate(90deg)";
+/* 4 dialog */
+const dw=document.getElementById("dlgwrap"),dlg=document.getElementById("dlg"),dt=document.getElementById("dtxt"),curl=document.getElementById("curl"),dname=document.getElementById("dname"),sprig=document.getElementById("sprig");
+let typing=0;async function say(name,green,text){clearInterval(typing);dw.classList.remove("up");dlg.classList.remove("up");curl.classList.remove("on");await wait(300);
+  dname.textContent=name;dname.classList.toggle("green",green);sprig.style.display=green?"block":"none";dt.textContent="";dw.classList.add("up");dlg.classList.add("up");await wait(400);
+  let i=0;typing=setInterval(()=>{dt.textContent=text.slice(0,++i);if(i>=text.length){clearInterval(typing);curl.classList.add("on")}},still?1:33)}
+document.getElementById("b-line").onclick=()=>say("Щелкунчик",false,"«Вассалы мои! Мыши идут. Кто верен мне, за мной!»");
+document.getElementById("b-hint").onclick=()=>say("Дроссельмейер",true,"«Мышь бьют, пока она поворачивает. Жми J.»");
+say("Щелкунчик",false,"«Вассалы мои! Мыши идут. Кто верен мне, за мной!»");
+/* 5 defeat */
+const ds=document.getElementById("defscene"),dbg=document.getElementById("defbg");
+async function defeat(){dbg.classList.add("sepia");await wait(350);ds.classList.add("closed");await wait(1300);ds.classList.remove("closed");await wait(350);dbg.classList.remove("sepia")}
+document.getElementById("b-def").onclick=defeat;setTimeout(defeat,900);
+/* 6 choice */
+const ch=document.getElementById("choice");tagGroup(ch);
+async function showChoice(){restart(ch,"enter");ch.classList.add("locked");await wait(500);ch.classList.remove("locked")}showChoice();document.getElementById("b-choice").onclick=showChoice;
+/* 7 pause */
+const cf=document.getElementById("confirm");tagGroup(document.getElementById("ptags"),{vertical:true,onPick:i=>{if(i===1||i===4)cf.classList.add("on")}});
+tagGroup(cf,{onPick:()=>cf.classList.remove("on")});
+/* 8 result */
+async function result(){const r=document.getElementById("result");restart(r,"enter");const cr=document.getElementById("crowns");cr.classList.remove("go");[...cr.children].forEach((c,i)=>c.style.animationDelay=(0.5+i*0.15)+"s");void cr.offsetWidth;cr.classList.add("go");
+  const seal=document.getElementById("seal");seal.classList.remove("on");const tot=document.getElementById("total"),target=2386;const t0=performance.now();await wait(900);
+  const step=n=>{const k=Math.min(1,(performance.now()-t0-900)/1400);tot.textContent=Math.round(target*k).toLocaleString("ru-RU");if(k<1)requestAnimationFrame(step);else seal.classList.add("on")};still?(tot.textContent=target.toLocaleString("ru-RU"),seal.classList.add("on")):requestAnimationFrame(step)}
+result();document.getElementById("b-res").onclick=result;
+/* ?shot=sN: only that screen at 960x540, for tools/ui/book_ref.py */
+const shot=new URLSearchParams(location.search).get("shot");
+if(shot){const st=document.querySelector("#"+shot+" .stage");document.body.replaceChildren(st);st.style.cssText="outline:0;border-radius:0";fit();
+  if(shot==="s2"){leaf.style.animation="none";leaf.style.transform="none"}
+  if(shot==="s5")setTimeout(()=>{dbg.classList.add("sepia");ds.classList.add("closed")},1500)}
+</script>
+</body>
+</html>
