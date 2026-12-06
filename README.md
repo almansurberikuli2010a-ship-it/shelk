@@ -18,6 +18,12 @@
 
 Все `voice_*` сделаны синтезом речи Fish Audio (бесплатный тариф). Условия тарифа команда не проверяла, по обзорам он только для некоммерческого использования, а ТЗ требует свои ассеты или CC0 / CC-BY. Пока нет живой записи на русском с теми же именами файлов, в сборку для жюри голоса не кладём: игра обязана идти с одними субтитрами. Список реплик: `docs/scenario.md`, «Озвучка персонажей».
 
+**Временные файлы, которые нужно заменить живой записью (все 50, имена сохранить):**
+- пролог, голос рассказчика (4): `voice_prologue_1` … `voice_prologue_4`;
+- реплики персонажей, памяти и подсказки (46, тексты в `tools/audio/voices_fish.py`): `voice_prologue_marie_1`, `voice_prologue_fritz`, `voice_prologue_marie_2`, `voice_l1_nutcracker`, `voice_l1_klara`, `voice_l2_dross_intro`, `voice_l2_astrologer_1`, `voice_l2_astrologer_2`, `voice_l2_mouserinks`, `voice_l2_pirlipat`, `voice_l2_dross_return`, `voice_l3_king`, `voice_l4_mama`, `voice_l4_marie_nephew`, `voice_l4_king_whisper`, `voice_l4_marie_dolls`, `voice_l4_king_more`, `voice_l4_nutcracker_saber`, `voice_l4_marie_fritz`, `voice_l4_fritz_saber`, `voice_l5_king_relief`, `voice_l5_nutcracker`, `voice_l6_guard`, `voice_l6_confectioner`, `voice_l6_baker`, `voice_l6_sister`, `voice_final_mama`, `voice_final_marie_1`, `voice_final_nephew`, `voice_final_marie_2`, `voice_memory_1a`, `voice_memory_1b`, `voice_memory_2a`, `voice_memory_2b`, `voice_memory_3a`, `voice_memory_3b`, `voice_memory_l2_1`, `voice_memory_l2_2`, `voice_memory_l2_3`, `voice_hint_mouse`, `voice_hint_l3`, `voice_hint_l4`, `voice_hint_l6`, `voice_hint_rhythm`, `voice_hint_shoe`, `voice_hint_riddle`.
+
+Разрешений на эти голоса у команды нет; ничего сверх сказанного выше не утверждаем.
+
 ## Установка инструментов
 
 - Python 3.10+ с `numpy` и `scipy`: `pip install numpy scipy`
@@ -37,6 +43,10 @@ python -m unittest discover tools/audio        # проверки инструм
 ```
 
 Каждый звук получает своё зерно случайности от имени файла, поэтому выборочная сборка даёт те же байты, что и полная. Прослушать всё: запустить `python -m http.server` в `assets/audio` и открыть `preview.html`.
+
+## Разбор и известные баги
+
+Что исправлено в этой редакции, что предложено команде, что решит только плейтест, и подтверждённые технические баги инструментов: `docs/review.md`.
 
 ## Источники и лицензии
 

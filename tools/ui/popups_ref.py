@@ -57,7 +57,7 @@ def card():
                + f'<text x="960" y="{y+150}" text-anchor="middle" font-family="{SERIF}" font-size="40" letter-spacing="6" fill="{GOLD_D}">УРОВЕНЬ 1</text>'
                + f'<path d="M760 {y+180} h400" stroke="url(#gold)" stroke-width="3"/><circle cx="960" cy="{y+180}" r="8" fill="url(#ball)"/>'
                + f'<text x="960" y="{y+270}" text-anchor="middle" font-family="{SERIF}" font-style="italic" font-size="58" fill="{INK_BROWN}">Пробуждение в шкафу</text>'
-               + f'<text x="960" y="{y+350}" text-anchor="middle" font-family="{SERIF}" font-size="24" fill="#8A6A3A">Enter: пропустить</text>'
+               + f'<text x="960" y="{y+350}" text-anchor="middle" font-family="{SERIF}" font-size="28" fill="#8A6A3A">Enter: пропустить</text>'
                + caption("Карточка уровня: 1.5 с, гравюрная рамка, Enter пропускает"))
 
 
@@ -82,23 +82,23 @@ def defeat():
 
 
 def choice():
-    """3rd defeat: game stops, never auto-closes; Enter = again, E = skip; arrows move."""
+    """3rd defeat: game stops, never auto-closes; arrows switch, Enter confirms, click confirms, E and Esc do nothing."""
     x, y, w, h = 460, 250, 1000, 560
-    def btn(bx, label, k, on):
+    def btn(bx, label, on):
         fill = RED if on else PARCH
         txt = GOLD_L if on else INK_BROWN
         stroke = "url(#gold)" if on else PARCH_D
         mark = f'<circle cx="{bx-26}" cy="{y+430}" r="12" fill="url(#ball)"/>' if on else ""
         return (mark + f'<rect x="{bx}" y="{y+390}" width="400" height="80" rx="14" fill="{fill}" stroke="{stroke}" stroke-width="4"/>'
-                f'<text x="{bx+200}" y="{y+442}" text-anchor="middle" font-family="{SERIF}" font-size="34" fill="{txt}">{label}</text>'
-                f'<text x="{bx+200}" y="{y+505}" text-anchor="middle" font-family="{SERIF}" font-size="22" fill="#8A6A3A">{k}</text>')
+                f'<text x="{bx+200}" y="{y+442}" text-anchor="middle" font-family="{SERIF}" font-size="34" fill="{txt}">{label}</text>')
     return svg(room() + hud() + dim(.65) + panel(x, y, w, h, 28)
                + sprig(x + 20, y + 30) + sprig(x + w - 20, y + 30, -1)
                + ribbon(x + 330, y - 30, "Щелкунчик", RED, 340)
                + f'<foreignObject x="{x+90}" y="{y+90}" width="{w-180}" height="260"><div xmlns="http://www.w3.org/1999/xhtml" '
                f'style="font:italic 46px/1.4 {SERIF};color:{INK_BROWN};text-align:center">«Сколько бы раз ни начиналось, я дойду до конца.»</div></foreignObject>'
-               + btn(x + 70, "Ещё раз", "Enter", True) + btn(x + 530, "Пропустить уровень", "E", False)
-               + caption("Окно выбора: с 3-го поражения, игра стоит, само не закрывается, ← → выбирают"))
+               + btn(x + 70, "Ещё раз", True) + btn(x + 530, "Пропустить уровень", False)
+               + f'<text x="960" y="{y+515}" text-anchor="middle" font-family="{SERIF}" font-size="28" fill="#8A6A3A">← →: выбор, Enter: подтвердить</text>'
+               + caption("Окно выбора: с 3-го поражения, игра стоит, само не закрывается; E и Esc не работают, первые 0.5 с ввод заблокирован"))
 
 
 def main():

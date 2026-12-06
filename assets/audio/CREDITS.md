@@ -12,4 +12,4 @@
 
 **Голос до сдачи заменить.** Бесплатный тариф Fish Audio, судя по обзорам, разрешает только некоммерческое использование (официальные условия не проверены), а ТЗ хакатона требует свои ассеты или CC0 / CC-BY. Нужно записать все реплики живыми голосами (список в `docs/scenario.md`, «Озвучка персонажей») и положить файлы с теми же именами.
 
-Пересобрать всё: `python tools/audio/gen_audio.py`. Голос: положить в папку WAV-файлы `voice_prologue_1.wav` … `_4.wav` (живая запись или синтез), затем `python tools/audio/gen_audio.py --voice <папка>`. Запасной офлайн-вариант без ключа: `powershell -File tools/audio/voice_ru.ps1 <папка>` (голос Windows Pavel).
+Пересобрать всё: `python tools/audio/gen_audio.py`. Голос: положить в папку WAV-файлы `voice_*.wav` с именами из `docs/scenario.md` (живая запись или синтез), затем `python tools/audio/gen_audio.py --voice <папка>`; обрабатываются все `voice_*.wav` из папки. Запасной офлайн-вариант без ключа, только для 4 реплик пролога: `powershell -File tools/audio/voice_ru.ps1 <папка>` (голос Windows Pavel).
