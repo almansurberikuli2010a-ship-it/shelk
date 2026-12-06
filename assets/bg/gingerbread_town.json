@@ -1,0 +1,80 @@
+{
+ "location": "gingerbread_town",
+ "glbBytes": 1710488,
+ "size": [
+  1920,
+  540
+ ],
+ "ppu": 100,
+ "characterSpriteScale": 0.625,
+ "floorY": 430,
+ "tiltDeg": 8,
+ "layers": {
+  "background": "gingerbread_town.png",
+  "far": "gingerbread_town_far.png",
+  "mid": "gingerbread_town_mid.png",
+  "fg": "gingerbread_town_fg.png",
+  "preview": "gingerbread_town_preview.png"
+ },
+ "objects": {
+  "gate_l": {
+   "image": "gingerbread_town_gate_l.png",
+   "x": 1422,
+   "y": 146,
+   "w": 101,
+   "h": 256
+  },
+  "gate_r": {
+   "image": "gingerbread_town_gate_r.png",
+   "x": 1517,
+   "y": 146,
+   "w": 101,
+   "h": 256
+  },
+  "sign": {
+   "image": "gingerbread_town_sign.png",
+   "x": 1422,
+   "y": 85,
+   "w": 196,
+   "h": 64
+  }
+ },
+ "colliders": {
+  "col_floor": {
+   "x": 0,
+   "y": 412,
+   "w": 1920,
+   "h": 128
+  }
+ },
+ "markers": {
+  "gate_l_hinge": {
+   "x": 1425,
+   "y": 398
+  },
+  "gate_r_hinge": {
+   "x": 1615,
+   "y": 398
+  },
+  "spawn_guard": {
+   "x": 1230,
+   "y": 433
+  },
+  "spawn_confectioner": {
+   "x": 1520,
+   "y": 433
+  },
+  "spawn_baker": {
+   "x": 1810,
+   "y": 433
+  },
+  "spawn_hero": {
+   "x": 120,
+   "y": 430
+  },
+  "bell_counter": {
+   "x": 1520,
+   "y": 48
+  }
+ }
+}

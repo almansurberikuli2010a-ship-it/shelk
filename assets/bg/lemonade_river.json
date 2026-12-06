@@ -1,0 +1,210 @@
+{
+ "location": "lemonade_river",
+ "glbBytes": 2898280,
+ "size": [
+  3840,
+  540
+ ],
+ "ppu": 100,
+ "characterSpriteScale": 0.625,
+ "floorY": 430,
+ "tiltDeg": 15,
+ "layers": {
+  "background": "lemonade_river.png",
+  "far": "lemonade_river_far.png",
+  "mid": "lemonade_river_mid.png",
+  "fg": "lemonade_river_fg.png",
+  "preview": "lemonade_river_preview.png"
+ },
+ "objects": {
+  "water": {
+   "image": "lemonade_river_water.png",
+   "x": 16,
+   "y": 174,
+   "w": 3824,
+   "h": 316
+  },
+  "ice_mouth": {
+   "image": "lemonade_river_ice_mouth.png",
+   "x": 464,
+   "y": 331,
+   "w": 533,
+   "h": 172
+  },
+  "boat": {
+   "image": "lemonade_river_boat.png",
+   "x": 549,
+   "y": 278,
+   "w": 356,
+   "h": 154
+  },
+  "col_rock_1": {
+   "image": "lemonade_river_col_rock_1.png",
+   "x": 1075,
+   "y": 344,
+   "w": 145,
+   "h": 58
+  },
+  "col_rock_2": {
+   "image": "lemonade_river_col_rock_2.png",
+   "x": 1340,
+   "y": 411,
+   "w": 158,
+   "h": 116
+  },
+  "col_rock_3": {
+   "image": "lemonade_river_col_rock_3.png",
+   "x": 1627,
+   "y": 370,
+   "w": 142,
+   "h": 63
+  },
+  "col_rock_4": {
+   "image": "lemonade_river_col_rock_4.png",
+   "x": 1917,
+   "y": 334,
+   "w": 122,
+   "h": 59
+  },
+  "col_rock_5": {
+   "image": "lemonade_river_col_rock_5.png",
+   "x": 2164,
+   "y": 403,
+   "w": 148,
+   "h": 106
+  },
+  "col_rock_6": {
+   "image": "lemonade_river_col_rock_6.png",
+   "x": 2483,
+   "y": 352,
+   "w": 150,
+   "h": 63
+  },
+  "col_rock_7": {
+   "image": "lemonade_river_col_rock_7.png",
+   "x": 2776,
+   "y": 423,
+   "w": 126,
+   "h": 103
+  },
+  "col_rock_8": {
+   "image": "lemonade_river_col_rock_8.png",
+   "x": 3030,
+   "y": 379,
+   "w": 136,
+   "h": 61
+  },
+  "col_rock_9": {
+   "image": "lemonade_river_col_rock_9.png",
+   "x": 3349,
+   "y": 348,
+   "w": 99,
+   "h": 48
+  },
+  "col_rock_10": {
+   "image": "lemonade_river_col_rock_10.png",
+   "x": 3523,
+   "y": 411,
+   "w": 110,
+   "h": 101
+  }
+ },
+ "colliders": {
+  "col_floor": {
+   "x": 0,
+   "y": 350,
+   "w": 500,
+   "h": 190
+  },
+  "col_rock_1": {
+   "x": 1074,
+   "y": 335,
+   "w": 151,
+   "h": 116
+  },
+  "col_rock_2": {
+   "x": 1339,
+   "y": 401,
+   "w": 160,
+   "h": 139
+  },
+  "col_rock_3": {
+   "x": 1626,
+   "y": 360,
+   "w": 147,
+   "h": 128
+  },
+  "col_rock_4": {
+   "x": 1917,
+   "y": 326,
+   "w": 126,
+   "h": 119
+  },
+  "col_rock_5": {
+   "x": 2163,
+   "y": 393,
+   "w": 153,
+   "h": 129
+  },
+  "col_rock_6": {
+   "x": 2482,
+   "y": 343,
+   "w": 155,
+   "h": 126
+  },
+  "col_rock_7": {
+   "x": 2777,
+   "y": 414,
+   "w": 125,
+   "h": 123
+  },
+  "col_rock_8": {
+   "x": 3029,
+   "y": 370,
+   "w": 141,
+   "h": 124
+  },
+  "col_rock_9": {
+   "x": 3348,
+   "y": 341,
+   "w": 103,
+   "h": 99
+  },
+  "col_rock_10": {
+   "x": 3523,
+   "y": 403,
+   "w": 113,
+   "h": 120
+  }
+ },
+ "markers": {
+  "spawn_hero": {
+   "x": 120,
+   "y": 430
+  },
+  "ice_edge": {
+   "x": 460,
+   "y": 430
+  },
+  "boat_start": {
+   "x": 760,
+   "y": 428
+  },
+  "boat_end": {
+   "x": 3690,
+   "y": 428
+  },
+  "lane_top": {
+   "x": 1100,
+   "y": 380
+  },
+  "lane_mid": {
+   "x": 1100,
+   "y": 428
+  },
+  "lane_bottom": {
+   "x": 1100,
+   "y": 476
+  }
+ }
+}

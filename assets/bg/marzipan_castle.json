@@ -1,0 +1,66 @@
+{
+ "location": "marzipan_castle",
+ "glbBytes": 4459720,
+ "views": {
+  "arrive": {
+   "image": "marzipan_castle.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "camera": "cam_arrive",
+   "markers": {
+    "spawn_marie": {
+     "x": 876,
+     "y": 949
+    },
+    "spawn_nutcracker": {
+     "x": 1044,
+     "y": 949
+    },
+    "spawn_sister_1": {
+     "x": 890,
+     "y": 767
+    },
+    "spawn_sister_2": {
+     "x": 1030,
+     "y": 767
+    },
+    "marie_in_throne_room": {
+     "x": 960,
+     "y": 774
+    },
+    "throne_seat": {
+     "x": 960,
+     "y": 720
+    }
+   }
+  },
+  "throne": {
+   "image": "marzipan_castle_throne.png",
+   "size": [
+    1920,
+    1080
+   ],
+   "camera": "cam_throne",
+   "markers": {
+    "spawn_sister_1": {
+     "x": 684,
+     "y": 799
+    },
+    "spawn_sister_2": {
+     "x": 1236,
+     "y": 799
+    },
+    "marie_in_throne_room": {
+     "x": 960,
+     "y": 940
+    },
+    "throne_seat": {
+     "x": 960,
+     "y": 606
+    }
+   }
+  }
+ }
+}
