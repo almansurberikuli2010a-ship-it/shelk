@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene builder</title>
+<style>
+  html,body{margin:0;height:100%;background:#120d16;color:#efe4cc;font:14px/1.4 Georgia,serif;overflow:hidden}
+  canvas{display:block}
+  #ui{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #ui a,#ui button{font:13px Georgia;background:#2a2130cc;color:#efe4cc;border:1px solid #5a4a3a;border-radius:4px;padding:4px 10px;cursor:pointer;text-decoration:none}
+  #ui a.on{background:#B3262B;border-color:#E8B04A}
+  #log{position:absolute;left:10px;bottom:10px;white-space:pre;font:12px monospace;color:#cbbfa6;text-shadow:0 1px 2px #000}
+</style>
+<script type="importmap">{"imports":{"three":"/tools/scenes/node_modules/three/build/three.module.js","three/addons/":"/tools/scenes/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="ui"></div>
+<div id="log"></div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+
+const SCENES = ["living_room", "clock", "floor_night", "menu_room"];
+const q = new URLSearchParams(location.search);
+const name = q.get("scene") || SCENES[0];
+const cam0 = q.get("cam");
+document.getElementById("ui").innerHTML = SCENES.map(s => `<a href="?scene=${s}" class="${s === name ? "on" : ""}">${s}</a>`).join("")
+  + `<button id="exp" type="button">Export .glb</button><button id="cast" type="button">Hide cast</button><button id="game" type="button">Game camera</button>`;
+const log = t => (document.getElementById("log").textContent = t);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color("#120d16"); scene.fog = new THREE.Fog("#120d16", 6, 16);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.02, 60);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+
+const mod = await import(`./${name}.js`);
+const root = mod.build();
+root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = !o.material.transparent; } });
+scene.add(root);
+
+// preview-only lighting from the light_* empties (the .glb carries only the empties)
+const preview = new THREE.Group(); preview.name = "preview_only"; scene.add(preview);
+preview.add(new THREE.HemisphereLight("#6a6aa8", "#2a1a12", 0.55));
+let shadowBudget = 2;
+root.updateMatrixWorld(true);
+root.traverse(o => {
+  if (!o.name.startsWith("light_")) return;
+  const p = o.getWorldPosition(new THREE.Vector3());
+  const cool = /window|moon/.test(o.name), fire = /fire/.test(o.name), small = /tree_|candle/.test(o.name);
+  const l = new THREE.PointLight(cool ? "#8fa8ff" : fire ? "#ff8a3a" : "#ffc46a", cool ? 6 : fire ? 10 : small ? 0.25 : 1.6, cool ? 6 : fire ? 5 : small ? 0.9 : 3, 2);
+  l.position.copy(p); if (cool) l.position.z += 0.3;
+  if ((cool || fire) && shadowBudget-- > 0) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.002; }
+  preview.add(l);
+});
+
+// cast: characters placed only for the preview (the location .glb stays empty of characters)
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const castGroup = new THREE.Group(); castGroup.name = "cast"; scene.add(castGroup);
+// every character file is 1 unit tall and centred, so scale = height in metres
+await Promise.all((mod.cast || []).map(async c => {
+  const g = (await loader.loadAsync(`/assets/models/characters/${c.file}.glb`)).scene;
+  const box = new THREE.Box3().setFromObject(g), size = box.getSize(new THREE.Vector3());
+  const s = c.h / (c.long ? Math.max(size.x, size.z) : size.y);
+  g.scale.setScalar(s); g.rotation.y = c.rotY || 0; g.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(g); g.position.set(c.x, c.y - b2.min.y, c.z);
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  g.name = c.file; castGroup.add(g);
+}));
+
+// cameras: use the scene's cam_* empties; first one is the default view
+const cams = []; root.traverse(o => o.name.startsWith("cam_") && cams.push(o));
+function useCam(o) {
+  const p = o.getWorldPosition(new THREE.Vector3()), t = o.userData.target || [0, 0.8, 0];
+  camera.position.copy(p); controls.target.set(...t); camera.fov = o.userData.fov || 35; camera.updateProjectionMatrix(); controls.update();
+}
+let ci = Math.max(0, cams.findIndex(c => c.name === cam0));
+if (cams.length) useCam(cams[ci]); else { camera.position.set(0, 1.5, 5); controls.target.set(0, 1, 0); }
+document.getElementById("game").onclick = () => { ci = (ci + 1) % cams.length; useCam(cams[ci]); log(cams[ci].name); };
+document.getElementById("cast").onclick = e => { castGroup.visible = !castGroup.visible; e.target.textContent = castGroup.visible ? "Hide cast" : "Show cast"; };
+
+async function exportGlb(obj, file) {
+  const ab = await new GLTFExporter().parseAsync(obj, { binary: true, onlyVisible: false, maxTextureSize: 2048 });
+  const r = await fetch(`/save/${file}.glb`, { method: "PUT", body: ab });
+  return `${file}.glb ${(ab.byteLength / 1024).toFixed(0)} KB ${r.ok ? "saved" : "FAILED"}`;
+}
+async function exportAll() {
+  const out = [await exportGlb(root, name)];
+  for (const [file, make] of Object.entries(mod.extras || {})) out.push(await exportGlb(make(), file));
+  log(out.join("\n")); return out;
+}
+document.getElementById("exp").onclick = exportAll;
+
+// stats for tests
+let tris = 0, names = []; root.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; if (o.name) names.push(o.name); });
+window.__scene = { root, name, tris: Math.round(tris), names, cams: cams.map(c => c.name), cast: castGroup.children.map(c => c.name), exportAll, view: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, useCam: n => useCam(cams.find(c => c.name === n)) };
+log(`${name}: ${Math.round(tris)} triangles, ${cams.length} cameras, cast ${castGroup.children.length}`);
+
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  const pend = root.getObjectByName("clock_pendulum"); if (pend) pend.rotation.z = Math.sin(t * 2.2) * 0.12;
+  controls.update(); renderer.render(scene, camera);
+});
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -3,3 +3,4 @@ graphify-out/
 assets/audio/_voices/
 assets/audio/_cast/
 __pycache__/
+tools/scenes/node_modules/
