@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Щелкунчик и Мышиный король</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#120d16;overflow:hidden;font:16px/1.4 "PT Serif",Georgia,serif;color:#efe4cc}
+canvas{display:block}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud .tl{position:absolute;left:16px;top:12px;font-size:28px;letter-spacing:4px;color:#e04048;text-shadow:0 2px 4px #000}
+#hud .tr{position:absolute;right:18px;top:12px;font:italic 700 26px Georgia;color:#ffe3a3;text-shadow:0 2px 4px #000}
+#hud .bl{position:absolute;left:16px;bottom:12px;font:italic 20px Georgia;color:#f4f8ff;text-shadow:0 2px 4px #000}
+#hud .br{position:absolute;right:16px;bottom:12px;font:italic 16px Georgia;color:#e8b04a;text-shadow:0 2px 4px #000;text-align:right}
+#hud .tc{position:absolute;left:0;right:0;top:12px;text-align:center;font:italic 700 22px Georgia;color:#ffe3a3;text-shadow:0 2px 4px #000}
+#sub{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);max-width:760px;padding:14px 22px 14px;background:linear-gradient(#f7eed8,#eadbb6);color:#3b250a;border-radius:4px;box-shadow:0 8px 24px #000a;font:italic 20px Georgia;display:none}
+#sub b{display:inline-block;background:#B3262B;color:#fff3dc;padding:2px 12px;margin:-28px 0 6px -10px;font:italic 700 16px Georgia}
+#ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a}
+.spread{display:flex;width:min(900px,92vw);min-height:440px;filter:drop-shadow(0 18px 26px #000c);position:relative}
+.spread::before{content:"";position:absolute;inset:-12px -14px -14px;background:linear-gradient(100deg,#7a1c20,#4a0e12);border-radius:8px;z-index:-1}
+.pg{flex:1;padding:34px;color:#3b250a;background:#F4E9CF}
+.pg.l{background:linear-gradient(90deg,#F4E9CF 80%,#d9c49a)}.pg.r{background:linear-gradient(-90deg,#F4E9CF 80%,#d9c49a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pg h2{margin:0 0 12px;font:italic 700 34px Georgia;color:#6E1216}.pg p{font-size:19px}
+.tag{all:unset;cursor:pointer;display:inline-block;min-width:170px;margin-top:20px;padding:9px 16px;text-align:center;font:18px Georgia;color:#3b2a1a;background:linear-gradient(#efe3c6,#d2bf98);border:2px solid #b9a06e;border-radius:3px 3px 12px 12px;box-shadow:0 5px 10px #0005;position:relative}
+.tag::before{content:"";position:absolute;left:50%;top:-22px;width:2px;height:20px;background:#E8B04A}
+.tag.on{background:linear-gradient(#c33a3f,#B3262B 60%,#6E1216);color:#fff3dc;border-color:#E8B04A}
+.keys{font:italic 15px Georgia;color:#8a6a3a;margin-top:14px}
+.flip{animation:flip .6s ease-out}@keyframes flip{from{transform:perspective(1400px) rotateY(-70deg);opacity:0}}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+.note{display:inline-block;width:46px;height:46px;margin:4px;border:2px solid #8A5A12;border-radius:50%;line-height:44px;text-align:center;font:700 22px Georgia;background:#fff8e6}
+.note.hit{background:#2F6B2A;color:#fff}.note.miss{background:#B3262B;color:#fff}.note.now{outline:4px solid #E8B04A}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body>
+<div id="hud"><div class="tl" id="hHearts"></div><div class="tc" id="hTitle"></div><div class="tr" id="hScore"></div><div class="bl" id="hSnow"></div><div class="br" id="hKeys"></div></div>
+<div id="sub"></div>
+<div id="ov"></div>
+<div id="fade"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bot test: every level</title>
+<style>body{background:#17121c;color:#efe4cc;font:15px Georgia;margin:16px}iframe{width:480px;height:270px;border:1px solid #444;vertical-align:top}td,th{padding:3px 10px;border-bottom:1px solid #333}.PASS{color:#7c7}.FAIL{color:#f66}</style></head>
+<body><h2>Bot agents: can each level be beaten?</h2><table id="t"><tr><th>#</th><th>Level</th><th>Result</th><th>Time</th><th>Log</th></tr></table><iframe id="f"></iframe>
+<script>
+// Each level runs alone with the built-in bot at 4x speed. PASS = the level ended as "won" (not skipped, no error).
+const N = 8, LIMIT = 240000, t = document.getElementById("t"), f = document.getElementById("f");
+window.results = [];
+(async () => {
+  for (let i = 0; i < N; i++) {
+    f.src = `index.html?level=${i}&only=1&bot=1&speed=4`;
+    const t0 = Date.now(); let st = null;
+    await new Promise(r => setTimeout(r, 1500));
+    while (Date.now() - t0 < LIMIT) { try { st = f.contentWindow.game?.state(); } catch (e) {} if (st?.done) break; await new Promise(r => setTimeout(r, 500)); }
+    const log = st?.log || [], ok = !!st?.done && / won$/.test(log[log.length - 1] || "") && !log.some(l => /Error|is not|undefined/.test(l));
+    const res = { level: i, id: st?.id, pass: ok, sec: ((Date.now() - t0) / 1000) | 0, log: log.join("; ") };
+    results.push(res);
+    t.insertAdjacentHTML("beforeend", `<tr><td>${i}</td><td>${res.id}</td><td class="${ok ? "PASS" : "FAIL"}">${ok ? "PASS" : "FAIL"}</td><td>${res.sec}s</td><td>${res.log}</td></tr>`);
+  }
+  window.done = true;
+})();
+</script></body></html>
