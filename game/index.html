@@ -37,6 +37,20 @@ canvas{display:block}
 <div id="sub"></div>
 <div id="ov"></div>
 <div id="fade"></div>
+<div id="touch" style="display:none;position:absolute;inset:auto 0 0 0;padding:8px;justify-content:space-between;pointer-events:none;z-index:9"></div>
+<script>
+// on-screen buttons for phones: each sends the same key events as the keyboard
+if ("ontouchstart" in window || navigator.maxTouchPoints > 0) {
+  const T = document.getElementById("touch"); T.style.display = "flex";
+  const B = [[["◀", "ArrowLeft"], ["▶", "ArrowRight"], ["▼", "ArrowDown"], ["▲", "ArrowUp"]], [["Прыжок", "Space", " "], ["J", "KeyJ", "j"], ["E", "KeyE", "e"], ["K", "KeyK", "k"], ["L", "KeyL", "l"], ["1", "Digit1", "1"], ["OK", "Enter", "Enter"]]];
+  T.innerHTML = B.map(g => `<div style="display:flex;gap:6px;pointer-events:auto">${g.map(([t, c, k]) => `<button data-c="${c}" data-k="${k || c}" style="width:56px;height:56px;border-radius:50%;border:2px solid #E8B04A;background:#2a2130cc;color:#ffe3a3;font:700 15px Georgia;touch-action:none">${t}</button>`).join("")}</div>`).join("");
+  T.querySelectorAll("button").forEach(b => {
+    const ev = t => dispatchEvent(new KeyboardEvent(t, { code: b.dataset.c, key: b.dataset.k, bubbles: true }));
+    b.addEventListener("pointerdown", e => { e.preventDefault(); ev("keydown"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(t => b.addEventListener(t, () => ev("keyup")));
+  });
+}
+</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
