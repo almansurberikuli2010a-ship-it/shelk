@@ -2,11 +2,27 @@
     python tools/ui/hud_ref.py
 """
 import os
+import shutil
 import subprocess
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "docs", "ui", "hud")
-CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+
+
+def find_chrome():
+    """Headless Chrome/Chromium/Edge: CHROME env var, then PATH, then usual install folders."""
+    found = [os.environ.get("CHROME")] + [shutil.which(n) for n in ("chrome", "google-chrome", "chromium", "chromium-browser", "msedge")]
+    found += [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+              r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+              "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+    for c in found:
+        if c and os.path.isfile(c):
+            return c
+    sys.exit("error: Chrome, Chromium or Edge not found; set CHROME to the browser executable")
+
+
+CHROME = find_chrome()
 
 RED, RED_D, GOLD, GOLD_D, GOLD_L = "#B3262B", "#6E1216", "#E8B04A", "#8A5A12", "#FFE3A3"
 SNOW, SNOW_S, PINE, PINE_D, INK = "#F4F8FF", "#A9C3E6", "#2F6B2A", "#1C4419", "#2A2130"
@@ -124,7 +140,7 @@ def scene():
            + ornament(110, 40, 30) + ornament(210, 46, 46) + ornament(310, 50, 24, "broken")
            + score(1580, 90, 125)
            + sleigh(190, 940, 6)
-           + key(1500, 1010, "K", "строить") + key(1700, 1010, "L", "снежок"))
+           + key(1500, 1010, "K", "строить") + key(1700, 1010, "L", "ком"))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">{DEFS}{room()}{hud}</svg>'
 
 
@@ -145,7 +161,7 @@ def sheet():
         x = 220 + i * 420
         g += [sleigh(x, 690, n, 0.95), label(x, 800, f"снег {n} из 10", 22)]
     g.append(label(60, 880, "Подсказки клавиш: только когда действие доступно", 28, "start"))
-    g += [key(120, 950, "K", "строить"), key(420, 950, "L", "снежок"), key(720, 950, "E", "растопить", False), key(1060, 950, "↓", "катиться", False)]
+    g += [key(120, 950, "K", "строить"), key(420, 950, "L", "ком"), key(720, 950, "E", "растопить", False), key(1060, 950, "↓", "подкат", False)]
     sw = [("#B3262B", "шар"), ("#E8B04A", "золото"), ("#F4F8FF", "снег"), ("#2F6B2A", "хвоя"), ("#2A2130", "фон")]
     for i, (c, t) in enumerate(sw):
         x = 1360 + i * 108

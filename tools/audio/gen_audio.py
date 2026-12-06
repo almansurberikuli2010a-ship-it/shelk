@@ -1,11 +1,16 @@
 """Build every SFX and music track into assets/audio/ as .ogg + .mp3.
 
-    python tools/audio/gen_audio.py            # all
-    python tools/audio/gen_audio.py ui_click   # only names containing 'ui_click'
+    python tools/audio/gen_audio.py                 # all SFX and music, then preview.html
+    python tools/audio/gen_audio.py ui_click        # only names containing 'ui_click'
+    python tools/audio/gen_audio.py --voice DIR     # encode voice_*.wav from DIR (narration)
+    python tools/audio/gen_audio.py --preview       # only rewrite assets/audio/preview.html
 
-All sounds are synthesized here (own work, CC0). Needs numpy, scipy, ffmpeg on PATH.
+All sounds are synthesized here (own work, CC0). Needs Python 3.10+, numpy, scipy, ffmpeg on PATH.
+Each asset is seeded from its own name, so a selective build gives the same audio as a full one.
 """
+import argparse
 import os
+import shutil
 import re
 import subprocess
 import sys
@@ -16,7 +21,7 @@ import numpy as np
 from scipy.io import wavfile
 
 sys.path.insert(0, os.path.dirname(__file__))
-from dsp import SR, norm, trim_silence, fade  # noqa: E402
+from dsp import SR, norm, trim_silence, fade, reseed  # noqa: E402
 from sfx import SFX  # noqa: E402
 from music import MUSIC  # noqa: E402
 
@@ -29,11 +34,14 @@ def encode(wav, name, stereo):
     q = ["-q:a", "4"] if stereo else ["-q:a", "3"]
     b = "128k" if stereo else "96k"
     for ext, codec in (("ogg", ["-c:a", "libvorbis", *q]), ("mp3", ["-c:a", "libmp3lame", "-b:a", b])):
-        subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", wav, *codec, os.path.join(OUT, f"{name}.{ext}")], check=True)
+        # bitexact: no random ogg serial or encoder tag, so a rebuild gives byte-identical files
+        subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-i", wav, *codec, "-fflags", "+bitexact",
+                        "-flags:a", "+bitexact", "-map_metadata", "-1", os.path.join(OUT, f"{name}.{ext}")], check=True)
 
 
 def render(name, fn, loop, tmp, is_music):
-    """Synthesis runs in one thread: the shared rng keeps rebuilds identical."""
+    """Synthesis runs in one thread (shared rng), reseeded per asset: order does not matter."""
+    reseed(name)
     x = np.asarray(fn(), float)
     if not is_music:
         if not loop:
@@ -56,16 +64,28 @@ def passport_names():
     return names
 
 
+def to_float(x):
+    """WAV samples of any dtype -> float in -1..1 (int16/int32 signed, uint8 offset, float as is)."""
+    if np.issubdtype(x.dtype, np.floating):
+        return x.astype(float)
+    if x.dtype == np.uint8:
+        return (x.astype(float) - 128) / 128
+    if np.issubdtype(x.dtype, np.signedinteger):
+        return x.astype(float) / float(-np.iinfo(x.dtype).min)
+    raise ValueError(f"unsupported WAV sample type {x.dtype}")
+
+
 def voices(src):
     """Post-process narration WAVs made by voice_ru.ps1: trim, light room, normalize, encode."""
     from dsp import room
     from scipy.signal import resample_poly
+    files = sorted(f for f in os.listdir(src) if f.startswith("voice_") and f.endswith(".wav"))
+    if not files:
+        sys.exit(f"error: no voice_*.wav files in {src}")
     with tempfile.TemporaryDirectory() as tmp:
-        for f in sorted(os.listdir(src)):
-            if not (f.startswith("voice_") and f.endswith(".wav")):
-                continue
+        for f in files:
             sr, x = wavfile.read(os.path.join(src, f))
-            x = x.astype(float) / 32768
+            x = to_float(x)
             if x.ndim == 2:
                 x = x.mean(1)
             if sr != SR:
@@ -103,14 +123,26 @@ def preview():
 
 
 def main():
-    if len(sys.argv) > 1 and sys.argv[1] == "--preview":
+    ap = argparse.ArgumentParser(description="Build game audio into assets/audio/ (.ogg + .mp3).")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("filter", nargs="?", default="", help="build only SFX/music whose name contains this text")
+    g.add_argument("--voice", metavar="DIR", help="encode voice_*.wav files from DIR instead of synthesizing")
+    g.add_argument("--preview", action="store_true", help="only rewrite assets/audio/preview.html")
+    a = ap.parse_args()
+    if a.preview:
         return preview()
-    if len(sys.argv) > 2 and sys.argv[1] == "--voice":
-        return voices(sys.argv[2])
-    flt = sys.argv[1] if len(sys.argv) > 1 else ""
+    if not shutil.which("ffmpeg"):
+        ap.error("ffmpeg not found on PATH (needed to write .ogg and .mp3)")
+    if a.voice is not None:
+        if not os.path.isdir(a.voice):
+            ap.error(f"--voice: folder not found: {a.voice}")
+        return voices(a.voice)
+    flt = a.filter
     os.makedirs(OUT, exist_ok=True)
     jobs = [(n, f, l, False) for n, (f, l) in SFX.items()] + [(n, f, l, True) for n, (f, l) in MUSIC.items()]
     jobs = [j for j in jobs if flt in j[0]]
+    if not jobs:
+        ap.error(f"no sound name contains {flt!r}; see the sound passport in docs/scenario.md")
     with tempfile.TemporaryDirectory() as tmp:
         rendered = [render(n, f, l, tmp, m) for n, f, l, m in jobs]
         with ThreadPoolExecutor(os.cpu_count() or 4) as ex:

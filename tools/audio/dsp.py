@@ -3,7 +3,13 @@ import numpy as np
 import scipy.signal as ss
 
 SR = 44100
-rng = np.random.default_rng(1816)  # fixed seed: rebuilds are byte-identical before encoding
+rng = np.random.default_rng(1816)  # shared by sfx.py and music.py; reseed(name) before each asset
+
+
+def reseed(name):
+    """Seed the shared rng from the asset name, so an asset sounds the same whatever was built before it."""
+    import zlib
+    rng.bit_generator.state = np.random.default_rng(zlib.crc32(name.encode())).bit_generator.state
 
 
 class Sig(np.ndarray):

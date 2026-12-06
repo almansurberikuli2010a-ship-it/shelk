@@ -1,0 +1,5 @@
+graphify-out/
+.graphifyignore
+assets/audio/_voices/
+assets/audio/_cast/
+__pycache__/

@@ -6,6 +6,7 @@
 
 Writes OUTDIR/<id>.wav. Bracket cues set the mood; they are not spoken.
 """
+import argparse
 import json
 import os
 import sys
@@ -95,13 +96,26 @@ def tts(key, line, out):
 
 def main():
     assert len({l[0] for l in LINES}) == len(LINES), "duplicate line id"
-    key = os.environ.get("FISH_API_KEY") or sys.exit("set FISH_API_KEY")
-    out, flt = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "")
+    ap = argparse.ArgumentParser(description="Render placeholder voice lines with Fish Audio into OUTDIR/<id>.wav.")
+    ap.add_argument("outdir", help="folder for the WAV files (created if missing)")
+    ap.add_argument("filter", nargs="?", default="", help="only line ids containing this text")
+    a = ap.parse_args()
+    key = os.environ.get("FISH_API_KEY")
+    if not key:
+        ap.error("environment variable FISH_API_KEY is not set")
+    todo = [l for l in LINES if a.filter in l[0]]
+    if not todo:
+        ap.error(f"no line id contains {a.filter!r}")
+    out = a.outdir
     os.makedirs(out, exist_ok=True)
-    todo = [l for l in LINES if flt in l[0]]
-    with ThreadPoolExecutor(4) as ex:
-        for lid in ex.map(lambda l: tts(key, l, out), todo):
-            print(lid)
+    try:
+        with ThreadPoolExecutor(4) as ex:
+            for lid in ex.map(lambda l: tts(key, l, out), todo):
+                print(lid)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"error: Fish API answered HTTP {e.code}: {e.read()[:300].decode('utf-8', 'replace')}")
+    except urllib.error.URLError as e:
+        sys.exit(f"error: cannot reach Fish API: {e.reason}")
 
 
 if __name__ == "__main__":
